@@ -52,6 +52,14 @@ func update(delta: float, senses: EnemySenses) -> int:
 	for key: int in _cooldowns:
 		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
 
+	# Survival comes first. It interrupts any state, a suggested one too, because a model that
+	# answers every 1.5 seconds would otherwise never leave the state machine a turn to flee.
+	if intent != Intent.RETREAT and senses.health_ratio < LOW_HEALTH \
+			and _can_start(Intent.RETREAT, senses):
+		suggestion_left = 0.0
+		_change(Intent.RETREAT, "low health")
+		return intent
+
 	if suggestion_left > 0.0:
 		suggestion_left -= delta
 		if suggestion_left > 0.0 and _is_possible(intent, senses):
@@ -77,12 +85,15 @@ func suggest(intent_name: String, senses: EnemySenses, source: String) -> String
 			suggestion_left = TAUNT_TIME
 		Intent.FLANK_LEFT, Intent.FLANK_RIGHT:
 			suggestion_left = FLANK_TIME - time_in_state
+		Intent.RETREAT:
+			suggestion_left = RETREAT_MAX_TIME - time_in_state
 		_:
 			suggestion_left = SUGGESTION_TIME
 	return ""
 
 
-## Names of the intents to offer. Chase is always one of them. This is a little stricter than
+## Names of the intents to offer. There is always at least one: retreat while fleeing,
+## otherwise chase. This is a little stricter than
 ## suggest(), so that an offered flank is still accepted when the answer comes back.
 func allowed_intents(senses: EnemySenses) -> Array[String]:
 	var names: Array[String] = []
@@ -99,13 +110,16 @@ func allowed_intents(senses: EnemySenses) -> Array[String]:
 func why_refused(wanted: int, senses: EnemySenses) -> String:
 	if wanted == Intent.INVALID:
 		return "unknown intent"
+	if wanted != Intent.RETREAT and _is_fleeing(senses):
+		return "busy fleeing"
 	if not _is_possible(wanted, senses):
 		return "not possible right now"
 	if _cooldowns.get(wanted, 0.0) > 0.0:
 		return "on cooldown"
 	# Repeating the running intent extends it, but standing still must not last forever.
 	if wanted == intent and (wanted == Intent.TAUNT_ONLY
-			or wanted in [Intent.AMBUSH, Intent.RETREAT] and time_in_state > AMBUSH_TIME):
+			or wanted == Intent.AMBUSH and time_in_state > AMBUSH_TIME
+			or wanted == Intent.RETREAT and time_in_state > RETREAT_MAX_TIME):
 		return "used for too long"
 	if wanted == intent and wanted in [Intent.FLANK_LEFT, Intent.FLANK_RIGHT] \
 			and time_in_state > FLANK_TIME:
@@ -114,6 +128,12 @@ func why_refused(wanted: int, senses: EnemySenses) -> String:
 	if intent in [Intent.FLANK_LEFT, Intent.FLANK_RIGHT] and wanted == _other_flank(intent):
 		return "already flanking"
 	return ""
+
+
+## A retreat is seen through: nothing else may start until it recovered or took too long.
+func _is_fleeing(senses: EnemySenses) -> bool:
+	return intent == Intent.RETREAT and senses.health_ratio < RECOVERED_HEALTH \
+			and time_in_state <= RETREAT_MAX_TIME
 
 
 ## The rules every intent must obey, whoever picked it.
@@ -139,11 +159,6 @@ func _can_start(wanted: int, senses: EnemySenses) -> bool:
 
 
 func _decide(senses: EnemySenses) -> void:
-	# Survival comes first and may interrupt any state.
-	if intent != Intent.RETREAT and senses.health_ratio < LOW_HEALTH \
-			and _can_start(Intent.RETREAT, senses):
-		_change(Intent.RETREAT, "low health")
-		return
 	if senses.just_hit_player and intent != Intent.RETREAT \
 			and _can_start(Intent.TAUNT_ONLY, senses):
 		_change(Intent.TAUNT_ONLY, "landed a hit")

@@ -11,6 +11,8 @@ var _failures := 0
 func _initialize() -> void:
 	_test_state_machine()
 	_test_suggestions()
+	_test_fleeing_beats_the_model()
+	_test_memory()
 	await _test_every_intent_moves_the_body()
 	await _test_flank_goes_around_the_player()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -123,6 +125,47 @@ func _test_suggestions() -> void:
 	_run(brain, senses, EnemyBrain.TAUNT_TIME + 0.1)
 	_check(brain.intent == Intent.CHASE, "falls back when a suggestion runs out")
 	_check(brain.suggest("taunt_only", senses, "test") != "", "refuses a taunt on cooldown")
+
+
+## A model that wants to chase every 1.5 seconds must not stop a badly hurt enemy from fleeing.
+func _test_fleeing_beats_the_model() -> void:
+	var brain := EnemyBrain.new()
+	var senses := _senses()
+	brain.suggest("chase", senses, "model")
+	_run(brain, senses, 0.5)
+	senses.health_ratio = 0.3
+	brain.update(STEP, senses)
+	_check(brain.intent == Intent.RETREAT, "low health interrupts the model")
+	_check(brain.allowed_intents(senses) == ["retreat"], "only retreat is offered while fleeing")
+	for i in 3:
+		_check(brain.suggest("chase", senses, "model") != "", "the model cannot end the flight")
+		_check(brain.suggest("retreat", senses, "model") == "", "the model may agree to flee")
+		_run(brain, senses, 1.5)
+		_check(brain.intent == Intent.RETREAT, "still fleeing")
+	senses.health_ratio = 0.6
+	brain.update(STEP, senses)
+	_check(brain.intent == Intent.CHASE, "comes back once recovered")
+
+	brain = EnemyBrain.new()
+	senses.health_ratio = 0.1
+	_run(brain, senses, EnemyBrain.RETREAT_MAX_TIME + 0.1)
+	_check(brain.intent != Intent.RETREAT, "does not flee forever")
+	_check("chase" in brain.allowed_intents(senses), "the model gets its choice back")
+
+
+func _test_memory() -> void:
+	var memory := EnemyMemory.new()
+	_check(memory.describe().is_empty(), "nothing to tell at the start")
+	_check(not memory.is_repeat("You'll never catch me!"), "the first taunt is new")
+	memory.add("chase", "You'll never catch me!")
+	for same: String in ["You'll never catch me!", "youll never catch me", "You'll never catch me, coward!"]:
+		_check(memory.is_repeat(same), "'%s' is a repeat" % same)
+	for new: String in ["Shadows are my ally!", "Is that all you can do?"]:
+		_check(not memory.is_repeat(new), "'%s' is new" % new)
+	_check('- chase: "You\'ll never catch me!"' in memory.describe(), "the model sees its last action")
+	for i in EnemyMemory.REMEMBERED:
+		memory.add("chase", "Line number %d" % i)
+	_check(not memory.is_repeat("You'll never catch me!"), "old taunts may come back")
 
 
 ## Runs the real scene. The player stands still and the enemy is given each intent in turn.

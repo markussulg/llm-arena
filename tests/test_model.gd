@@ -66,6 +66,13 @@ func _test_game() -> void:
 	_check(enemy.brain.intent == Intent.TAUNT_ONLY, "the answer controls the enemy")
 	_check(main.get_node("Hud/SpeechBubble/Label").text == "Hello there", "the bubble shows the taunt")
 
+	_content = '{"intent":"chase","taunt":"Hello, there!"}'
+	await _until(func() -> bool: return "repeated taunt" in model.status)
+	_check(enemy.brain.intent == Intent.CHASE, "a repeated taunt still changes the intent")
+	_check(main.get_node("Hud/SpeechBubble/Label").text == "Hello there", "but it is not shown")
+	_check('- taunt_only: "Hello there"' in _requests[-1].messages[1].content,
+			"the model is told its last actions")
+
 	_content = '{"intent":"retreat","taunt":"Bye"}'
 	await _until(func() -> bool: return "refused" in model.status)
 	_check(enemy.brain.intent != Intent.RETREAT, "a rule-breaking answer changes nothing")

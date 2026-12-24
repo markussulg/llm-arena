@@ -6,6 +6,7 @@ extends Node
 ## usable answer arrives, the state machine simply keeps going. ModelLoader loads the model.
 
 ## Emitted only for answers that passed every check and are now in charge of the enemy.
+## `taunt` is empty when it was too much like an earlier one.
 signal answered(intent_name: String, taunt: String)
 
 @export var enabled := true
@@ -44,6 +45,8 @@ var status: String:
 var _loader: ModelLoader
 var _request := OllamaRequest.new()
 var _last_answer := ""
+## Shared by all rounds, so that a restart does not bring the same lines back.
+static var _memory := EnemyMemory.new()
 var _next_ask_ms := 0
 
 
@@ -81,7 +84,7 @@ func _ask() -> void:
 		"model": model,
 		"messages": [
 			{"role": "system", "content": SYSTEM_PROMPT},
-			{"role": "user", "content": describe(enemy.senses, enemy.brain.intent, allowed)},
+			{"role": "user", "content": describe(enemy.senses, enemy.brain.intent, allowed, _memory)},
 		],
 		"format": IntentAnswer.schema(allowed),
 		"stream": false,
@@ -93,7 +96,8 @@ func _ask() -> void:
 
 
 ## The fight in plain sentences. Small models follow these better than a list of numbers.
-static func describe(senses: EnemySenses, current: int, allowed: Array[String]) -> String:
+static func describe(senses: EnemySenses, current: int, allowed: Array[String],
+		memory: EnemyMemory) -> String:
 	var condition := "healthy"
 	if senses.health_ratio < EnemyBrain.LOW_HEALTH:
 		condition = "badly hurt"
@@ -118,6 +122,7 @@ static func describe(senses: EnemySenses, current: int, allowed: Array[String]) 
 	else:
 		lines.append("You cannot see the player. They are behind a wall.")
 	lines.append("You are doing: %s." % Intent.to_name(current))
+	lines.append_array(memory.describe())
 	lines.append("Allowed intents: %s" % ", ".join(allowed))
 	return "\n".join(lines)
 
@@ -140,9 +145,17 @@ func _on_finished(entry: Dictionary, reply: Dictionary) -> void:
 			entry.result = "accepted" if entry.detail == "" else "refused"
 	else:
 		_loader.report_problem(entry.detail)
+	var taunt: String = answer.get("taunt", "")
+	if entry.result == "accepted":
+		if _memory.is_repeat(taunt):
+			# The intent still counts. The enemy just says nothing this time.
+			taunt = ""
+			entry.detail = "repeated taunt, not shown"
+		else:
+			_memory.add(answer.intent, taunt)
 	RequestLog.write(entry)
 	_last_answer = "%s: %s in %d ms" % [model, entry.result, entry.total_ms]
 	if entry.detail != "":
 		_last_answer += " (%s)" % entry.detail
 	if entry.result == "accepted":
-		answered.emit(answer.intent, answer.taunt)
+		answered.emit(answer.intent, taunt)
