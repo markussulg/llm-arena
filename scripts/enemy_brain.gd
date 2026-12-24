@@ -51,7 +51,7 @@ func update(delta: float, senses: EnemySenses) -> int:
 		if suggestion_left > 0.0 and _is_possible(intent, senses):
 			return intent
 		suggestion_left = 0.0
-		_change(Intent.CHASE, "suggestion ended")
+		_change(Intent.CHASE, "fallback")
 
 	_decide(senses)
 	return intent
@@ -59,14 +59,24 @@ func update(delta: float, senses: EnemySenses) -> int:
 
 ## Tries to put an outside intent in charge. Returns "" if it was accepted, otherwise the
 ## reason it was refused. A refused suggestion leaves the state machine untouched.
-func suggest(intent_name: String, senses: EnemySenses) -> String:
+## `source` says who asked, and is shown as the reason while the suggestion runs.
+func suggest(intent_name: String, senses: EnemySenses, source: String) -> String:
 	var wanted := Intent.from_name(intent_name)
 	var refusal := why_refused(wanted, senses)
 	if refusal != "":
 		return refusal
-	_change(wanted, "suggested")
+	_change(wanted, source)
 	suggestion_left = TAUNT_TIME if wanted == Intent.TAUNT_ONLY else SUGGESTION_TIME
 	return ""
+
+
+## Names of the intents suggest() would accept right now. Chase is always one of them.
+func allowed_intents(senses: EnemySenses) -> Array[String]:
+	var names: Array[String] = []
+	for wanted in Intent.NAMES.size():
+		if why_refused(wanted, senses) == "":
+			names.append(Intent.to_name(wanted))
+	return names
 
 
 ## Returns "" if suggest() would accept this intent right now, otherwise the reason.
@@ -150,6 +160,7 @@ func _decide(senses: EnemySenses) -> void:
 
 
 func _change(new_intent: int, why: String) -> void:
+	reason = why
 	if new_intent == intent:
 		return
 	# A cooldown starts when its state ends.
@@ -164,6 +175,5 @@ func _change(new_intent: int, why: String) -> void:
 		Intent.TAUNT_ONLY:
 			_cooldowns[Intent.TAUNT_ONLY] = TAUNT_COOLDOWN
 	intent = new_intent
-	reason = why
 	time_in_state = 0.0
 	intent_changed.emit(intent, reason)

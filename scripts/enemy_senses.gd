@@ -10,3 +10,4 @@ var health_ratio := 1.0        ## 0.0 to 1.0.
 var player_health_ratio := 1.0 ## 0.0 to 1.0.
 var just_hit_player := false   ## True only on the frame a strike landed.
 var cover_nearby := false      ## A spot the player cannot see is within reach.
+var since_hit := INF              ## Seconds since a strike last landed.

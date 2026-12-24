@@ -79,17 +79,17 @@ func _test_suggestions() -> void:
 	var brain := EnemyBrain.new()
 	var senses := _senses()
 	for bad: String in ["", "CHASE", "fly", "chase "]:
-		_check(brain.suggest(bad, senses) != "", "refuses '%s'" % bad)
-	_check(brain.suggest("retreat", senses) != "", "refuses retreat at full health")
+		_check(brain.suggest(bad, senses, "test") != "", "refuses '%s'" % bad)
+	_check(brain.suggest("retreat", senses, "test") != "", "refuses retreat at full health")
 	senses.sees_player = false
-	_check(brain.suggest("flank_left", senses) != "", "refuses a flank without sight")
+	_check(brain.suggest("flank_left", senses, "test") != "", "refuses a flank without sight")
 	senses.cover_nearby = false
-	_check(brain.suggest("ambush", senses) != "", "refuses an ambush without cover")
+	_check(brain.suggest("ambush", senses, "test") != "", "refuses an ambush without cover")
 	_check(brain.intent == Intent.CHASE and brain.suggestion_left == 0.0,
 			"refusals leave the state machine alone")
 
 	senses = _senses()
-	_check(brain.suggest("flank_right", senses) == "", "accepts a legal flank")
+	_check(brain.suggest("flank_right", senses, "test") == "", "accepts a legal flank")
 	_run(brain, senses, 1.0)
 	_check(brain.intent == Intent.FLANK_RIGHT, "a suggestion runs")
 	senses.sees_player = false
@@ -97,11 +97,11 @@ func _test_suggestions() -> void:
 	_check(brain.intent == Intent.CHASE, "a suggestion that became illegal is dropped")
 
 	senses = _senses()
-	_check(brain.suggest("taunt_only", senses) == "", "accepts a taunt")
-	_check(brain.suggest("taunt_only", senses) != "", "refuses to stretch a taunt")
+	_check(brain.suggest("taunt_only", senses, "test") == "", "accepts a taunt")
+	_check(brain.suggest("taunt_only", senses, "test") != "", "refuses to stretch a taunt")
 	_run(brain, senses, EnemyBrain.TAUNT_TIME + 0.1)
 	_check(brain.intent == Intent.CHASE, "falls back when a suggestion runs out")
-	_check(brain.suggest("taunt_only", senses) != "", "refuses a taunt on cooldown")
+	_check(brain.suggest("taunt_only", senses, "test") != "", "refuses a taunt on cooldown")
 
 
 ## Runs the real scene. The player stands still and the enemy is given each intent in turn.
@@ -123,7 +123,7 @@ func _test_every_intent_moves_the_body() -> void:
 		await physics_frame
 		var intent_name := Intent.to_name(intent)
 		var start := enemy.position
-		_check(enemy.brain.suggest(intent_name, enemy.senses) == "", intent_name + " accepted")
+		_check(enemy.brain.suggest(intent_name, enemy.senses, "test") == "", intent_name + " accepted")
 		# Cover can be a longer walk than the other moves need.
 		for i in (110 if intent == Intent.RETREAT else 55):
 			await physics_frame

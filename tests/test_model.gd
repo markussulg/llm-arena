@@ -19,7 +19,9 @@ var _delay_ms := 0
 
 func _initialize() -> void:
 	_test_parsing()
+	_check(_server.listen(PORT, "127.0.0.1") == OK, "test server starts")
 	await _test_game()
+	await _test_every_intent_from_reply_to_movement()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -33,15 +35,15 @@ func _check(ok: bool, what: String) -> void:
 
 func _test_parsing() -> void:
 	for bad: String in ["", "hello", "[]", "{}", '{"intent":"fly","taunt":"x"}', '{"intent":"chase"}',
-			'{"intent":3,"taunt":"x"}', '{"intent":"chase","taunt":null}', '{"intent":"chase","taunt":"cut o']:
-		_check(EnemyModel.parse_answer(bad).has("error"), "rejects %s" % bad)
-	var good := EnemyModel.parse_answer('{"intent":"ambush","taunt":"Come\\nhere. %s"}' % "x".repeat(200))
+			'{"intent":3,"taunt":"x"}', '{"intent":"chase","taunt":null}', '{"intent":"chase","taunt":"cut o',
+			'{"intent":"CHASE","taunt":"x"}', '{"intent":"chase","taunt":" "}', '"chase"', "null"]:
+		_check(IntentAnswer.parse(bad).has("error"), "rejects %s" % bad)
+	var good := IntentAnswer.parse('{"intent":"ambush","taunt":"Come\\nhere. %s"}' % "x".repeat(200))
 	_check(good.intent == "ambush" and good.taunt.begins_with("Come here."), "reads a good answer")
-	_check(good.taunt.length() == EnemyModel.MAX_TAUNT_LENGTH, "cuts a long taunt")
+	_check(good.taunt.length() == IntentAnswer.MAX_TAUNT_LENGTH, "cuts a long taunt")
 
 
 func _test_game() -> void:
-	_check(_server.listen(PORT, "127.0.0.1") == OK, "test server starts")
 	var main: Node2D = load("res://scenes/main.tscn").instantiate()
 	var model: EnemyModel = main.get_node("EnemyModel")
 	var enemy: Enemy = main.get_node("Enemy")
@@ -54,9 +56,10 @@ func _test_game() -> void:
 	await _until(func() -> bool: return "accepted" in model.status)
 	_check(_requests.size() >= 2 and _requests[0].messages.is_empty(), "loads the model first")
 	var question: Dictionary = _requests[1]
-	_check(question.format.properties.intent.enum == Array(Intent.NAMES), "sends the schema")
+	_check(question.format.properties.intent.enum == ["chase", "ambush", "taunt_only"],
+			"the schema offers only the intents that are legal now")
 	_check(question.stream == false, "asks for one whole answer")
-	_check("Allowed intents: chase" in question.messages[1].content, "sends the state")
+	_check("Allowed intents: chase, ambush, taunt_only" in question.messages[1].content, "sends the state")
 	_check(enemy.brain.intent == Intent.TAUNT_ONLY, "the answer controls the enemy")
 	_check(main.get_node("Hud/SpeechBubble/Label").text == "Hello there", "the bubble shows the taunt")
 
@@ -114,6 +117,54 @@ func _test_game() -> void:
 	var lines := FileAccess.get_file_as_string(RequestLog.PATH).strip_edges().split("\n")
 	for word: String in ["accepted", "refused", "invalid", "late", "failed"]:
 		_check("," + word + "," in "\n".join(lines), "%s requests are in the log" % word)
+
+
+## The model answers, and the enemy's body must do what the answer says.
+func _test_every_intent_from_reply_to_movement() -> void:
+	_code = 200
+	_delay_ms = 0
+	for intent_name in Intent.NAMES:
+		_peers.clear()
+		_content = JSON.stringify({"intent": intent_name, "taunt": "I pick " + intent_name})
+		var main: Node2D = load("res://scenes/main.tscn").instantiate()
+		var model: EnemyModel = main.get_node("EnemyModel")
+		var enemy: Enemy = main.get_node("Enemy")
+		var player: Player = main.get_node("Player")
+		model.base_url = "http://127.0.0.1:%d" % PORT
+		root.add_child(main)
+		player.set_physics_process(false)
+		player.position = Vector2(300, 100)
+		player.aim_direction = Vector2.UP
+		enemy.position = Vector2(700, 100)
+		if intent_name == "retreat":
+			enemy.health = Enemy.MAX_HEALTH * 0.45
+		await _until(func() -> bool: return "accepted" in model.status)
+		var start := enemy.position
+		var state: String = main.get_node("Hud/State").text
+		_check(enemy.brain.reason == "model" and Intent.to_name(enemy.brain.intent) == intent_name,
+				"%s: the model is in control (%s)" % [intent_name, state])
+		_check(main.get_node("Hud/SpeechBubble/Label").text == "I pick " + intent_name,
+				intent_name + ": the bubble matches")
+		var finish := Time.get_ticks_msec() + 700
+		await _until(func() -> bool: return Time.get_ticks_msec() > finish)
+		var moved := enemy.position - start
+		match intent_name:
+			"chase":
+				_check(moved.x < -90.0, "chase closes in")
+			"flank_left":
+				_check(moved.x < 0.0 and moved.y > 30.0, "flank_left curves to its left")
+			"flank_right":
+				_check(moved.x < 0.0 and moved.y < -10.0, "flank_right curves to its right")
+			"taunt_only":
+				_check(moved.length() < 1.0, "taunt_only stands still")
+			_:
+				_check(moved.length() > 60.0, intent_name + " heads for cover")
+		if intent_name == "chase":
+			model.stop()
+			await _until(func() -> bool: return enemy.brain.suggestion_left <= 0.0)
+			_check(enemy.brain.reason != "model", "without new answers the state machine takes over")
+		main.queue_free()
+		await process_frame
 
 
 func _until(done: Callable) -> void:

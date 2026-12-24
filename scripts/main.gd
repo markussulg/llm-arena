@@ -49,7 +49,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	var index := key.physical_keycode - KEY_1
 	if key.pressed and not key.echo and not _round_over and index >= 0 and index < Intent.NAMES.size():
-		var refusal := enemy.brain.suggest(Intent.NAMES[index], enemy.senses)
+		var refusal := enemy.brain.suggest(Intent.NAMES[index], enemy.senses, "key")
 		if refusal != "":
 			print("[enemy] refused %s: %s" % [Intent.NAMES[index], refusal])
 

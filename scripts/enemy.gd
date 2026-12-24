@@ -66,7 +66,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_cover_timer -= delta
 	_path_timer -= delta
-	_sense()
+	_sense(delta)
 	brain.update(delta, senses)
 	_act(delta)
 	_update_strike(delta)
@@ -86,7 +86,7 @@ func take_damage(amount: int) -> void:
 		died.emit()
 
 
-func _sense() -> void:
+func _sense(delta: float) -> void:
 	var to_me := position - player.position
 	senses.distance = to_me.length()
 	senses.sees_player = arena.is_clear(position, player.position)
@@ -95,6 +95,7 @@ func _sense() -> void:
 	senses.health_ratio = health / MAX_HEALTH
 	senses.player_health_ratio = float(player.health) / Player.MAX_HEALTH
 	senses.just_hit_player = _landed_hit
+	senses.since_hit = 0.0 if _landed_hit else senses.since_hit + delta
 	_landed_hit = false
 	if _cover_timer <= 0.0:
 		_cover_timer = COVER_INTERVAL

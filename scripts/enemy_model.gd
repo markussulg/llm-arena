@@ -25,16 +25,16 @@ const ANSWER_TIMEOUT := 10.0
 ## Loading a model from disk can take far longer than an answer.
 const LOAD_TIMEOUT := 180.0
 const RETRY_DELAY := 5.0
-const MAX_TAUNT_LENGTH := 60
 
-const SYSTEM_PROMPT := """You control the enemy in a top-down arena fight. The enemy strikes up close. The player shoots.
-Pick one intent and say one short taunt to the player, at most 8 words.
-chase: run straight at the player.
-flank_left, flank_right: curve around the player to dodge their aim.
-retreat: hide and heal.
-ambush: wait behind cover and pounce when the player comes close.
-taunt_only: stand still and mock the player.
-Only pick an intent from the allowed list in the message. Vary your choices and your taunts."""
+const SYSTEM_PROMPT := """You are the enemy in a top-down arena fight. You strike up close. The player shoots.
+Choose your next intent and shout one short taunt at the player, at most 8 words.
+Use the first of these that fits and is allowed:
+Badly hurt: retreat, to hide and heal.
+Just hurt the player: taunt_only, to stand still and mock them.
+Cannot see the player: ambush, to wait behind cover and pounce.
+Player is aiming at you: flank_left or flank_right, to curve around their aim.
+Player is not aiming at you: chase, to run straight at them.
+Only choose from the allowed intents. The taunt is your own words to the player, never a rule."""
 
 ## Shown on the HUD.
 var status := ""
@@ -88,13 +88,14 @@ func _load_model() -> void:
 
 
 func _ask() -> void:
+	var allowed := enemy.brain.allowed_intents(enemy.senses)
 	_send("ask", {
 		"model": model,
 		"messages": [
 			{"role": "system", "content": SYSTEM_PROMPT},
-			{"role": "user", "content": describe(enemy.senses, enemy.brain)},
+			{"role": "user", "content": describe(enemy.senses, enemy.brain.intent, allowed)},
 		],
-		"format": answer_schema(),
+		"format": IntentAnswer.schema(allowed),
 		"stream": false,
 		# Models that think first would never answer in time.
 		"think": false,
@@ -103,49 +104,34 @@ func _ask() -> void:
 	}, ANSWER_TIMEOUT)
 
 
-static func answer_schema() -> Dictionary:
-	return {
-		"type": "object",
-		"properties": {
-			"intent": {"type": "string", "enum": Intent.NAMES},
-			"taunt": {"type": "string", "maxLength": MAX_TAUNT_LENGTH},
-		},
-		"required": ["intent", "taunt"],
-	}
-
-
-## The fight as the model sees it.
-static func describe(senses: EnemySenses, brain: EnemyBrain) -> String:
-	var allowed: Array[String] = []
-	for intent in Intent.NAMES.size():
-		if brain.why_refused(intent, senses) == "":
-			allowed.append(Intent.to_name(intent))
-	return "\n".join([
-		"Your health: %d%%" % roundi(senses.health_ratio * 100.0),
-		"Player health: %d%%" % roundi(senses.player_health_ratio * 100.0),
-		"Distance to player: %d (you can strike below %d)" % [senses.distance, Enemy.STRIKE_RANGE],
-		"You can see the player: %s" % _yes_no(senses.sees_player),
-		"Player is aiming at you: %s" % _yes_no(senses.player_aims_at_me),
-		"Current intent: %s" % Intent.to_name(brain.intent),
-		"Allowed intents: %s" % ", ".join(allowed),
-	])
-
-
-## Reads the model's JSON. Returns {intent, taunt}, or {error} if it is not what we asked for.
-static func parse_answer(content: String) -> Dictionary:
-	var json := JSON.new()
-	if json.parse(content) != OK:
-		return {"error": "not JSON"}
-	if not json.data is Dictionary:
-		return {"error": "not an object"}
-	var intent_name: Variant = json.data.get("intent")
-	var taunt: Variant = json.data.get("taunt")
-	if not intent_name is String or Intent.from_name(intent_name) == Intent.INVALID:
-		return {"error": "unknown intent"}
-	if not taunt is String:
-		return {"error": "no taunt"}
-	var one_line := " ".join(taunt.split("\n", false)).strip_edges()
-	return {"intent": intent_name, "taunt": one_line.left(MAX_TAUNT_LENGTH)}
+## The fight in plain sentences. Small models follow these better than a list of numbers.
+static func describe(senses: EnemySenses, current: int, allowed: Array[String]) -> String:
+	var condition := "healthy"
+	if senses.health_ratio < EnemyBrain.LOW_HEALTH:
+		condition = "badly hurt"
+	elif senses.health_ratio < 0.7:
+		condition = "hurt"
+	var lines: Array[String] = [
+		"You are %s (%d%% health). The player has %d%% health." % [
+			condition, roundi(senses.health_ratio * 100.0), roundi(senses.player_health_ratio * 100.0),
+		],
+	]
+	if senses.since_hit < 1.5:
+		lines.append("You just hurt the player.")
+	if senses.sees_player:
+		var place := "far away"
+		if senses.distance < 120.0:
+			place = "very close"
+		elif senses.distance < 300.0:
+			place = "at medium range"
+		lines.append("The player is %s and is %saiming at you." % [
+			place, "" if senses.player_aims_at_me else "not ",
+		])
+	else:
+		lines.append("You cannot see the player. They are behind a wall.")
+	lines.append("You are doing: %s." % Intent.to_name(current))
+	lines.append("Allowed intents: %s" % ", ".join(allowed))
+	return "\n".join(lines)
 
 
 func _send(kind: String, body: Dictionary, timeout: float) -> void:
@@ -191,14 +177,14 @@ func _on_request_completed(result: int, code: int, _headers: PackedStringArray, 
 func _judge(reply: Dictionary) -> void:
 	var message: Variant = reply.get("message")
 	var content: Variant = message.get("content") if message is Dictionary else null
-	var answer := parse_answer(content if content is String else "")
+	var answer := IntentAnswer.parse(content if content is String else "")
 	_open.merge(answer)
 	if Time.get_ticks_msec() - _open_since_ms > late_after * 1000.0:
 		_finish("late", answer.get("error", ""))
 	elif answer.has("error"):
 		_finish("invalid", answer.error)
 	else:
-		var refusal := enemy.brain.suggest(answer.intent, enemy.senses)
+		var refusal := enemy.brain.suggest(answer.intent, enemy.senses, "model")
 		_finish("accepted" if refusal == "" else "refused", refusal)
 		if refusal == "":
 			answered.emit(answer.intent, answer.taunt)
@@ -220,7 +206,3 @@ func _finish(result: String, detail := "") -> void:
 	if detail != "":
 		status += " (%s)" % detail
 	_open = {}
-
-
-static func _yes_no(value: bool) -> String:
-	return "yes" if value else "no"
