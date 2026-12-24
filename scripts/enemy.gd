@@ -101,9 +101,6 @@ func _sense(delta: float) -> void:
 	senses.sees_player = arena.is_clear(position, player.position)
 	senses.player_aims_at_me = senses.sees_player \
 			and absf(player.aim_direction.angle_to(to_me)) < AIM_ANGLE
-	var from_player := to_me.normalized()
-	senses.left_open = _has_room(from_player.orthogonal() * -1.0)
-	senses.right_open = _has_room(from_player.orthogonal())
 	senses.health_ratio = health / MAX_HEALTH
 	senses.player_health_ratio = float(player.health) / Player.MAX_HEALTH
 	senses.just_hit_player = _landed_hit
@@ -159,11 +156,6 @@ func _flank(side: float, from_player: Vector2, delta: float) -> void:
 		return
 	var radius := clampf(senses.distance, FLANK_MIN_RADIUS, FLANK_MAX_RADIUS)
 	_move_to(player.position + from_player.rotated(side * FLANK_LEAD) * radius, FLANK_SPEED)
-
-
-## True if the spot beside the player is floor with a clear line to them.
-func _has_room(direction: Vector2) -> bool:
-	return arena.is_clear(player.position, player.position + direction * FLANK_MIN_RADIUS)
 
 
 func _move_to(target: Vector2, speed: float) -> void:

@@ -23,6 +23,7 @@ const CHASE_PATIENCE := 2.5
 ## Long enough to circle the player and strike.
 const FLANK_TIME := 3.5
 const FLANK_DONE_DISTANCE := 40.0
+const FLANK_SIGHT_GRACE := 0.5
 const FLANK_COOLDOWN := 1.2
 
 const LOST_SIGHT_DELAY := 0.8
@@ -38,7 +39,8 @@ var reason := "start"
 var time_in_state := 0.0
 var suggestion_left := 0.0
 
-var _time_unseen := 0.0
+## Starts as if out of sight for a while, because a round begins with nobody seen yet.
+var _time_unseen := FLANK_SIGHT_GRACE
 var _next_flank := Intent.FLANK_LEFT
 ## Seconds until the intent may be used again.
 var _cooldowns := {}
@@ -80,10 +82,14 @@ func suggest(intent_name: String, senses: EnemySenses, source: String) -> String
 	return ""
 
 
-## Names of the intents suggest() would accept right now. Chase is always one of them.
+## Names of the intents to offer. Chase is always one of them. This is a little stricter than
+## suggest(), so that an offered flank is still accepted when the answer comes back.
 func allowed_intents(senses: EnemySenses) -> Array[String]:
 	var names: Array[String] = []
 	for wanted in Intent.NAMES.size():
+		var is_new_flank := wanted != intent and wanted in [Intent.FLANK_LEFT, Intent.FLANK_RIGHT]
+		if is_new_flank and not senses.sees_player:
+			continue
 		if why_refused(wanted, senses) == "":
 			names.append(Intent.to_name(wanted))
 	return names
@@ -115,11 +121,10 @@ func _is_possible(wanted: int, senses: EnemySenses) -> bool:
 	match wanted:
 		Intent.CHASE:
 			return true
-		# Once started, a flank may pass behind cover.
-		Intent.FLANK_LEFT:
-			return wanted == intent or senses.sees_player and senses.left_open
-		Intent.FLANK_RIGHT:
-			return wanted == intent or senses.sees_player and senses.right_open
+		# Once started, a flank may pass behind cover. A player who slipped out of sight a
+		# moment ago can still be flanked, so an answer is not lost to a passing pillar.
+		Intent.FLANK_LEFT, Intent.FLANK_RIGHT:
+			return wanted == intent or senses.sees_player or _time_unseen < FLANK_SIGHT_GRACE
 		Intent.RETREAT:
 			return senses.health_ratio < RECOVERED_HEALTH
 		Intent.AMBUSH:
@@ -149,8 +154,8 @@ func _decide(senses: EnemySenses) -> void:
 	match intent:
 		Intent.CHASE:
 			if (senses.player_aims_at_me or time_in_state > CHASE_PATIENCE) \
-					and senses.distance > FLANK_MIN_DISTANCE and _pick_flank(senses) != Intent.INVALID:
-				_change(_pick_flank(senses),
+					and senses.distance > FLANK_MIN_DISTANCE and _can_start(_next_flank, senses):
+				_change(_next_flank,
 						"player is aiming at me" if senses.player_aims_at_me else "chase is not working")
 				_next_flank = _other_flank(intent)
 			elif _time_unseen > LOST_SIGHT_DELAY and senses.distance > AMBUSH_MIN_DISTANCE \
@@ -174,14 +179,6 @@ func _decide(senses: EnemySenses) -> void:
 		Intent.TAUNT_ONLY:
 			if time_in_state > TAUNT_TIME:
 				_change(Intent.CHASE, "taunt finished")
-
-
-## Alternates sides, unless only one of them has room.
-func _pick_flank(senses: EnemySenses) -> int:
-	for side: int in [_next_flank, _other_flank(_next_flank)]:
-		if _can_start(side, senses):
-			return side
-	return Intent.INVALID
 
 
 static func _other_flank(side: int) -> int:

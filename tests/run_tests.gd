@@ -29,8 +29,6 @@ func _senses() -> EnemySenses:
 	senses.distance = 400.0
 	senses.sees_player = true
 	senses.cover_nearby = true
-	senses.left_open = true
-	senses.right_open = true
 	return senses
 
 
@@ -104,11 +102,13 @@ func _test_suggestions() -> void:
 
 	brain = EnemyBrain.new()
 	senses = _senses()
-	senses.left_open = false
-	_check(brain.suggest("flank_left", senses, "test") != "", "refuses a flank without room")
-	senses.player_aims_at_me = true
-	_run(brain, senses, 0.7)
-	_check(brain.intent == Intent.FLANK_RIGHT, "flanks on the side that has room")
+	_run(brain, senses, 0.1)
+	senses.sees_player = false
+	_run(brain, senses, 0.35)
+	_check(brain.suggest("flank_left", senses, "test") == "", "a flank survives a short loss of sight")
+	brain = EnemyBrain.new()
+	_run(brain, _senses(), 0.1)
+	_check(not "flank_left" in brain.allowed_intents(senses), "but it is not offered out of sight")
 
 	brain = EnemyBrain.new()
 	senses = _senses()
