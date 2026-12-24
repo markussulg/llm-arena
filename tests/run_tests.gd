@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_test_state_machine()
 	_test_suggestions()
 	await _test_every_intent_moves_the_body()
+	await _test_flank_goes_around_the_player()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -28,6 +29,8 @@ func _senses() -> EnemySenses:
 	senses.distance = 400.0
 	senses.sees_player = true
 	senses.cover_nearby = true
+	senses.left_open = true
+	senses.right_open = true
 	return senses
 
 
@@ -39,7 +42,7 @@ func _run(brain: EnemyBrain, senses: EnemySenses, seconds: float) -> void:
 func _test_state_machine() -> void:
 	var brain := EnemyBrain.new()
 	var senses := _senses()
-	_run(brain, senses, 3.0)
+	_run(brain, senses, EnemyBrain.CHASE_PATIENCE - 0.1)
 	_check(brain.intent == Intent.CHASE, "chases by default")
 
 	senses.player_aims_at_me = true
@@ -94,6 +97,24 @@ func _test_suggestions() -> void:
 	_check(brain.intent == Intent.FLANK_RIGHT, "a suggestion runs")
 	senses.sees_player = false
 	brain.update(STEP, senses)
+	_check(brain.intent == Intent.FLANK_RIGHT, "a flank may pass behind cover")
+	_check(brain.suggest("flank_left", senses, "test") != "", "refuses to switch sides halfway")
+	_run(brain, senses, EnemyBrain.FLANK_TIME)
+	_check(brain.intent != Intent.FLANK_RIGHT, "a suggested flank ends")
+
+	brain = EnemyBrain.new()
+	senses = _senses()
+	senses.left_open = false
+	_check(brain.suggest("flank_left", senses, "test") != "", "refuses a flank without room")
+	senses.player_aims_at_me = true
+	_run(brain, senses, 0.7)
+	_check(brain.intent == Intent.FLANK_RIGHT, "flanks on the side that has room")
+
+	brain = EnemyBrain.new()
+	senses = _senses()
+	_check(brain.suggest("ambush", senses, "test") == "", "accepts an ambush")
+	senses.cover_nearby = false
+	brain.update(STEP, senses)
 	_check(brain.intent == Intent.CHASE, "a suggestion that became illegal is dropped")
 
 	senses = _senses()
@@ -114,9 +135,9 @@ func _test_every_intent_moves_the_body() -> void:
 		var enemy: Enemy = main.get_node("Enemy")
 		var arena: Arena = main.get_node("Arena")
 		player.set_physics_process(false)
-		player.position = Vector2(300, 100)
+		player.position = Vector2(100, 360)
 		player.aim_direction = Vector2.UP
-		enemy.position = Vector2(700, 100)
+		enemy.position = Vector2(400, 360)
 		if intent == Intent.RETREAT:
 			enemy.health = Enemy.MAX_HEALTH * 0.4
 		await physics_frame
@@ -137,12 +158,40 @@ func _test_every_intent_moves_the_body() -> void:
 			Intent.FLANK_LEFT:
 				_check(moved.y > 60.0 and moved.x < 0.0, "flank_left curves to its left")
 			Intent.FLANK_RIGHT:
-				_check(moved.y < -10.0 and moved.x < 0.0, "flank_right curves to its right")
+				_check(moved.y < -60.0 and moved.x < 0.0, "flank_right curves to its right")
 			Intent.RETREAT, Intent.AMBUSH:
 				_check(not arena.is_clear(enemy.position, player.position),
 						intent_name + " gets out of sight")
 			Intent.TAUNT_ONLY:
 				_check(moved.length() < 1.0, "taunt_only stands still")
 				_check(main.get_node("Hud/SpeechBubble").visible, "taunt_only shows a taunt")
+		main.queue_free()
+		await process_frame
+
+
+## The player keeps aiming at the enemy. Both flanks must end beside or behind the place the
+## enemy came from, close enough to strike.
+func _test_flank_goes_around_the_player() -> void:
+	for intent_name: String in ["flank_left", "flank_right"]:
+		var main: Node2D = load("res://scenes/main.tscn").instantiate()
+		main.get_node("EnemyModel").enabled = false
+		root.add_child(main)
+		var player: Player = main.get_node("Player")
+		var enemy: Enemy = main.get_node("Enemy")
+		player.set_physics_process(false)
+		player.position = Vector2(100, 360)
+		enemy.position = Vector2(400, 360)
+		await physics_frame
+		await physics_frame
+		enemy.brain.suggest(intent_name, enemy.senses, "test")
+		var bearing := player.position.direction_to(enemy.position)
+		var frames := 0
+		while player.health == Player.MAX_HEALTH and frames < 240:
+			frames += 1
+			await physics_frame
+		var turned := rad_to_deg(bearing.angle_to(enemy.position - player.position))
+		_check(player.health < Player.MAX_HEALTH, intent_name + " ends in a strike")
+		_check(absf(turned) > 80.0, "%s goes around the player (%d degrees)" % [intent_name, turned])
+		_check((turned > 0.0) == (intent_name == "flank_left"), intent_name + " keeps to its side")
 		main.queue_free()
 		await process_frame

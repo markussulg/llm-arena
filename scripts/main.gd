@@ -3,6 +3,7 @@ extends Node2D
 
 const TAUNT_SHOW_TIME := 2.0
 const BUBBLE_GAP := 26.0
+const DOWN_COLOR := Color("ffb454")
 
 var _taunt_left := 0.0
 var _round_over := false
@@ -39,6 +40,7 @@ func _process(delta: float) -> void:
 	bubble.visible = _taunt_left > 0.0
 	bubble.point_at(enemy.position - Vector2(0.0, BUBBLE_GAP))
 	model_label.text = model.status
+	model_label.modulate = DOWN_COLOR if model.is_down else Color.WHITE
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

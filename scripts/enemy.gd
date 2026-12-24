@@ -13,11 +13,17 @@ const MAX_HEALTH := 200.0
 const COLOR := Color("ff5d5d")
 
 const CHASE_SPEED := 200.0
-const FLANK_SPEED := 235.0
+const FLANK_SPEED := 285.0
 const RETREAT_SPEED := 220.0
 const POUNCE_SPEED := 320.0
 
-const FLANK_ANGLE := deg_to_rad(60.0)
+## A flank circles the player at a distance until it has gone this far around, then rushes in.
+const FLANK_ARC := deg_to_rad(100.0)
+const FLANK_LEAD := deg_to_rad(45.0)
+const FLANK_MIN_RADIUS := 130.0
+const FLANK_MAX_RADIUS := 210.0
+## Rush early if the way around is blocked and the circle stops making progress.
+const FLANK_STALL_TIME := 0.5
 const AIM_ANGLE := deg_to_rad(14.0)
 const COVER_REACH := 360.0
 const AMBUSH_DISTANCE := 200.0
@@ -52,6 +58,9 @@ var _cover_timer := 0.0
 var _waypoint := Vector2.ZERO
 var _path_timer := 0.0
 var _pouncing := false
+var _flank_start := 0.0
+var _flank_best := 0.0
+var _flank_stall := 0.0
 var _windup := 0.0
 var _strike_cooldown := 0.0
 var _landed_hit := false
@@ -92,6 +101,9 @@ func _sense(delta: float) -> void:
 	senses.sees_player = arena.is_clear(position, player.position)
 	senses.player_aims_at_me = senses.sees_player \
 			and absf(player.aim_direction.angle_to(to_me)) < AIM_ANGLE
+	var from_player := to_me.normalized()
+	senses.left_open = _has_room(from_player.orthogonal() * -1.0)
+	senses.right_open = _has_room(from_player.orthogonal())
 	senses.health_ratio = health / MAX_HEALTH
 	senses.player_health_ratio = float(player.health) / Player.MAX_HEALTH
 	senses.just_hit_player = _landed_hit
@@ -111,9 +123,9 @@ func _act(delta: float) -> void:
 			_move_to(player.position, CHASE_SPEED)
 		# Left and right are the enemy's own, while it faces the player.
 		Intent.FLANK_LEFT:
-			_move_to(_flank_point(from_player, FLANK_ANGLE), FLANK_SPEED)
+			_flank(1.0, from_player, delta)
 		Intent.FLANK_RIGHT:
-			_move_to(_flank_point(from_player, -FLANK_ANGLE), FLANK_SPEED)
+			_flank(-1.0, from_player, delta)
 		Intent.RETREAT:
 			if senses.cover_nearby:
 				_move_to(_cover, RETREAT_SPEED)
@@ -133,9 +145,25 @@ func _act(delta: float) -> void:
 			_facing = -from_player
 
 
-## A point beside the player. Chasing it bends the approach into a curve around them.
-func _flank_point(from_player: Vector2, angle: float) -> Vector2:
-	return player.position + from_player.rotated(angle) * senses.distance * 0.75
+## Circles around the player on one side, then rushes in from there.
+func _flank(side: float, from_player: Vector2, delta: float) -> void:
+	if not _pouncing:
+		var gone := angle_difference(_flank_start, from_player.angle()) * side
+		if gone > _flank_best + deg_to_rad(3.0):
+			_flank_best = gone
+			_flank_stall = 0.0
+		_flank_stall += delta
+		_pouncing = gone >= FLANK_ARC or _flank_stall > FLANK_STALL_TIME
+	if _pouncing:
+		_move_to(player.position, POUNCE_SPEED)
+		return
+	var radius := clampf(senses.distance, FLANK_MIN_RADIUS, FLANK_MAX_RADIUS)
+	_move_to(player.position + from_player.rotated(side * FLANK_LEAD) * radius, FLANK_SPEED)
+
+
+## True if the spot beside the player is floor with a clear line to them.
+func _has_room(direction: Vector2) -> bool:
+	return arena.is_clear(player.position, player.position + direction * FLANK_MIN_RADIUS)
 
 
 func _move_to(target: Vector2, speed: float) -> void:
@@ -175,6 +203,9 @@ func _on_intent_changed(intent: int, _reason: String) -> void:
 	_pouncing = false
 	_path_timer = 0.0
 	_cover_timer = 0.0
+	_flank_start = player.position.direction_to(position).angle()
+	_flank_best = 0.0
+	_flank_stall = 0.0
 	if intent == Intent.TAUNT_ONLY:
 		taunted.emit(TAUNTS.pick_random())
 

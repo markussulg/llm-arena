@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_parsing()
 	_check(_server.listen(PORT, "127.0.0.1") == OK, "test server starts")
 	await _test_game()
+	await _test_no_ollama()
 	await _test_every_intent_from_reply_to_movement()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -94,7 +95,7 @@ func _test_game() -> void:
 
 	_delay_ms = 0
 	_code = 404
-	await _until(func() -> bool: return "failed" in model.status)
+	await _until(func() -> bool: return model.is_down)
 	_check("model 'x' not found" in model.status, "shows Ollama's own error")
 
 	# Giving up on an answer must not wait for it. This happens on timeouts, at the end of a
@@ -119,6 +120,29 @@ func _test_game() -> void:
 		_check("," + word + "," in "\n".join(lines), "%s requests are in the log" % word)
 
 
+func _test_no_ollama() -> void:
+	var main: Node2D = load("res://scenes/main.tscn").instantiate()
+	var model: EnemyModel = main.get_node("EnemyModel")
+	model.base_url = "http://127.0.0.1:%d" % (PORT + 1)
+	var start := Time.get_ticks_msec()
+	root.add_child(main)
+	await _until(func() -> bool: return model.is_down)
+	await process_frame
+	var text: String = main.get_node("Hud/ModelStatus").text
+	_check("Is Ollama running?" in text, "says that Ollama is missing (%s)" % text)
+	_check(Time.get_ticks_msec() - start < 4000, "says so within seconds")
+	model.base_url = "http://127.0.0.1:%d" % PORT
+	model._next_ask_ms = 0
+	_code = 200
+	_delay_ms = 0
+	_peers.clear()
+	_content = '{"intent":"chase","taunt":"Back again"}'
+	await _until(func() -> bool: return "accepted" in model.status)
+	_check(not model.is_down, "connects by itself once Ollama is up")
+	main.queue_free()
+	await process_frame
+
+
 ## The model answers, and the enemy's body must do what the answer says.
 func _test_every_intent_from_reply_to_movement() -> void:
 	_code = 200
@@ -133,9 +157,9 @@ func _test_every_intent_from_reply_to_movement() -> void:
 		model.base_url = "http://127.0.0.1:%d" % PORT
 		root.add_child(main)
 		player.set_physics_process(false)
-		player.position = Vector2(300, 100)
+		player.position = Vector2(100, 360)
 		player.aim_direction = Vector2.UP
-		enemy.position = Vector2(700, 100)
+		enemy.position = Vector2(400, 360)
 		if intent_name == "retreat":
 			enemy.health = Enemy.MAX_HEALTH * 0.45
 		await _until(func() -> bool: return "accepted" in model.status)

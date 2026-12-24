@@ -38,6 +38,8 @@ Only choose from the allowed intents. The taunt is your own words to the player,
 
 ## Shown on the HUD.
 var status := ""
+## True while the model cannot be used, so the HUD can make the status stand out.
+var is_down := false
 
 var _http: HTTPRequest
 var _log: RequestLog
@@ -67,6 +69,9 @@ func _process(_delta: float) -> void:
 			_ask()
 		else:
 			_load_model()
+	elif not _loaded and not is_down and _http.get_http_client_status() == HTTPClient.STATUS_REQUESTING:
+		# Connected, so from here on the wait is Ollama reading the model from disk.
+		status = "Loading %s..." % model
 
 
 func _exit_tree() -> void:
@@ -83,7 +88,9 @@ func stop() -> void:
 
 ## An empty chat makes Ollama load the model, so the first real question is not a slow one.
 func _load_model() -> void:
-	status = "Loading %s..." % model
+	# After a failure the message stays up while retrying in the background.
+	if not is_down:
+		status = "Connecting to Ollama..."
 	_send("load", {"model": model, "messages": [], "keep_alive": "10m"}, LOAD_TIMEOUT)
 
 
@@ -153,14 +160,18 @@ func _on_request_completed(result: int, code: int, _headers: PackedStringArray, 
 	if result == HTTPRequest.RESULT_TIMEOUT:
 		_fail("no answer in time")
 		return
+	if result == HTTPRequest.RESULT_CANT_CONNECT or result == HTTPRequest.RESULT_CANT_RESOLVE:
+		_fail("nothing answers at %s. Is Ollama running?" % base_url)
+		return
 	if result != HTTPRequest.RESULT_SUCCESS:
-		_fail("cannot reach Ollama at %s" % base_url)
+		_fail("the connection to Ollama broke (HTTPRequest result %d)" % result)
 		return
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	var reply: Dictionary = parsed if parsed is Dictionary else {}
 	if code != 200:
 		_fail(str(reply.get("error", "HTTP %d" % code)))
 		return
+	is_down = false
 	# Ollama reports its own timings in nanoseconds.
 	_open.load_ms = roundi(reply.get("load_duration", 0) / 1e6)
 	_open.prompt_ms = roundi(reply.get("prompt_eval_duration", 0) / 1e6)
@@ -195,6 +206,8 @@ func _fail(detail: String) -> void:
 	_loaded = false
 	_next_ask_ms = Time.get_ticks_msec() + roundi(RETRY_DELAY * 1000.0)
 	_finish("failed", detail)
+	is_down = true
+	status = "AI OFF: %s The state machine is playing." % (detail if detail.ends_with("?") else detail + ".")
 
 
 func _finish(result: String, detail := "") -> void:

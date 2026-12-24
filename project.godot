@@ -46,6 +46,10 @@ restart={
 2d_physics/layer_2="player"
 2d_physics/layer_3="enemy"
 
+[network]
+
+limits/tcp/connect_timeout_seconds=2
+
 [physics]
 
 2d/default_gravity=0.0
