@@ -1,1 +1,15 @@
+# Godot rebuilds this folder by itself
 .godot/
+
+# Exported games
+/build/
+*.exe
+*.pck
+
+# Python, for the test set
+__pycache__/
+.venv/
+
+# Personal settings
+.claude/settings.local.json
+.vscode/
