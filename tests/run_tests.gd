@@ -1,0 +1,147 @@
+extends SceneTree
+## Run from the project folder, after opening the project in the editor once:
+##   godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
+
+const STEP := 1.0 / 60.0
+
+var _checks := 0
+var _failures := 0
+
+
+func _initialize() -> void:
+	_test_state_machine()
+	_test_suggestions()
+	await _test_every_intent_moves_the_body()
+	print("%d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(ok: bool, what: String) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+		printerr("FAILED: " + what)
+
+
+func _senses() -> EnemySenses:
+	var senses := EnemySenses.new()
+	senses.distance = 400.0
+	senses.sees_player = true
+	senses.cover_nearby = true
+	return senses
+
+
+func _run(brain: EnemyBrain, senses: EnemySenses, seconds: float) -> void:
+	for i in roundi(seconds / STEP):
+		brain.update(STEP, senses)
+
+
+func _test_state_machine() -> void:
+	var brain := EnemyBrain.new()
+	var senses := _senses()
+	_run(brain, senses, 3.0)
+	_check(brain.intent == Intent.CHASE, "chases by default")
+
+	senses.player_aims_at_me = true
+	_run(brain, senses, 0.1)
+	_check(brain.intent == Intent.FLANK_LEFT, "flanks when aimed at")
+	_run(brain, senses, EnemyBrain.FLANK_TIME + 0.1)
+	_check(brain.intent == Intent.CHASE, "a flank ends")
+	_run(brain, senses, EnemyBrain.FLANK_COOLDOWN + 0.1)
+	_check(brain.intent == Intent.FLANK_RIGHT, "the next flank uses the other side")
+
+	senses.health_ratio = 0.2
+	_run(brain, senses, STEP)
+	_check(brain.intent == Intent.RETREAT, "low health interrupts a flank")
+	senses.health_ratio = 0.6
+	_run(brain, senses, 0.7)
+	_check(brain.intent == Intent.CHASE, "returns once recovered")
+
+	brain = EnemyBrain.new()
+	senses = _senses()
+	senses.sees_player = false
+	_run(brain, senses, 1.0)
+	_check(brain.intent == Intent.AMBUSH, "ambushes after losing sight")
+	_run(brain, senses, EnemyBrain.AMBUSH_TIME)
+	_check(brain.intent == Intent.CHASE, "an ambush times out")
+
+	brain = EnemyBrain.new()
+	senses = _senses()
+	senses.just_hit_player = true
+	brain.update(STEP, senses)
+	senses.just_hit_player = false
+	_check(brain.intent == Intent.TAUNT_ONLY, "taunts after a hit")
+	_run(brain, senses, EnemyBrain.TAUNT_TIME + 0.1)
+	_check(brain.intent == Intent.CHASE, "a taunt ends")
+
+
+func _test_suggestions() -> void:
+	var brain := EnemyBrain.new()
+	var senses := _senses()
+	for bad: String in ["", "CHASE", "fly", "chase "]:
+		_check(brain.suggest(bad, senses) != "", "refuses '%s'" % bad)
+	_check(brain.suggest("retreat", senses) != "", "refuses retreat at full health")
+	senses.sees_player = false
+	_check(brain.suggest("flank_left", senses) != "", "refuses a flank without sight")
+	senses.cover_nearby = false
+	_check(brain.suggest("ambush", senses) != "", "refuses an ambush without cover")
+	_check(brain.intent == Intent.CHASE and brain.suggestion_left == 0.0,
+			"refusals leave the state machine alone")
+
+	senses = _senses()
+	_check(brain.suggest("flank_right", senses) == "", "accepts a legal flank")
+	_run(brain, senses, 1.0)
+	_check(brain.intent == Intent.FLANK_RIGHT, "a suggestion runs")
+	senses.sees_player = false
+	brain.update(STEP, senses)
+	_check(brain.intent == Intent.CHASE, "a suggestion that became illegal is dropped")
+
+	senses = _senses()
+	_check(brain.suggest("taunt_only", senses) == "", "accepts a taunt")
+	_check(brain.suggest("taunt_only", senses) != "", "refuses to stretch a taunt")
+	_run(brain, senses, EnemyBrain.TAUNT_TIME + 0.1)
+	_check(brain.intent == Intent.CHASE, "falls back when a suggestion runs out")
+	_check(brain.suggest("taunt_only", senses) != "", "refuses a taunt on cooldown")
+
+
+## Runs the real scene. The player stands still and the enemy is given each intent in turn.
+func _test_every_intent_moves_the_body() -> void:
+	for intent in Intent.NAMES.size():
+		var main: Node2D = load("res://scenes/main.tscn").instantiate()
+		root.add_child(main)
+		var player: Player = main.get_node("Player")
+		var enemy: Enemy = main.get_node("Enemy")
+		var arena: Arena = main.get_node("Arena")
+		player.set_physics_process(false)
+		player.position = Vector2(300, 100)
+		player.aim_direction = Vector2.UP
+		enemy.position = Vector2(700, 100)
+		if intent == Intent.RETREAT:
+			enemy.health = Enemy.MAX_HEALTH * 0.4
+		await physics_frame
+		await physics_frame
+		var intent_name := Intent.to_name(intent)
+		var start := enemy.position
+		_check(enemy.brain.suggest(intent_name, enemy.senses) == "", intent_name + " accepted")
+		# Cover can be a longer walk than the other moves need.
+		for i in (110 if intent == Intent.RETREAT else 55):
+			await physics_frame
+		var moved := enemy.position - start
+		_check(enemy.brain.intent == intent, intent_name + " still running")
+		_check(not arena.is_wall(enemy.position), intent_name + " stays out of walls")
+		match intent:
+			Intent.CHASE:
+				_check(moved.x < -150.0, "chase closes in")
+			# The enemy faces left here, so its own left is down the screen.
+			Intent.FLANK_LEFT:
+				_check(moved.y > 60.0 and moved.x < 0.0, "flank_left curves to its left")
+			Intent.FLANK_RIGHT:
+				_check(moved.y < -10.0 and moved.x < 0.0, "flank_right curves to its right")
+			Intent.RETREAT, Intent.AMBUSH:
+				_check(not arena.is_clear(enemy.position, player.position),
+						intent_name + " gets out of sight")
+			Intent.TAUNT_ONLY:
+				_check(moved.length() < 1.0, "taunt_only stands still")
+				_check(main.get_node("Hud/Taunt").visible, "taunt_only shows a taunt")
+		main.queue_free()
+		await process_frame

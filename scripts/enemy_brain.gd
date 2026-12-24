@@ -1,0 +1,161 @@
+class_name EnemyBrain
+extends RefCounted
+## The enemy's state machine. It is pure logic: no nodes, no physics, no waiting.
+## update() is called every physics frame and always returns an intent straight away.
+##
+## suggest() is the only way in for anything outside the state machine. A suggestion is
+## checked against the same rules, runs for a short time, and then control goes back to the
+## state machine. If no suggestion ever comes, nothing changes.
+
+signal intent_changed(intent: int, reason: String)
+
+const MIN_STATE_TIME := 0.6
+const SUGGESTION_TIME := 2.0
+
+const LOW_HEALTH := 0.35
+const RECOVERED_HEALTH := 0.55
+const RETREAT_MAX_TIME := 6.0
+const RETREAT_COOLDOWN := 8.0
+
+const FLANK_MIN_DISTANCE := 150.0
+const FLANK_TIME := 2.0
+const FLANK_COOLDOWN := 1.2
+
+const LOST_SIGHT_DELAY := 0.8
+const AMBUSH_MIN_DISTANCE := 160.0
+const AMBUSH_TIME := 4.0
+const AMBUSH_COOLDOWN := 6.0
+
+const TAUNT_TIME := 1.0
+const TAUNT_COOLDOWN := 5.0
+
+var intent := Intent.CHASE
+var reason := "start"
+var time_in_state := 0.0
+var suggestion_left := 0.0
+
+var _time_unseen := 0.0
+var _next_flank := Intent.FLANK_LEFT
+## Seconds until the intent may be used again.
+var _cooldowns := {}
+
+
+func update(delta: float, senses: EnemySenses) -> int:
+	time_in_state += delta
+	_time_unseen = 0.0 if senses.sees_player else _time_unseen + delta
+	for key: int in _cooldowns:
+		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
+
+	if suggestion_left > 0.0:
+		suggestion_left -= delta
+		if suggestion_left > 0.0 and _is_possible(intent, senses):
+			return intent
+		suggestion_left = 0.0
+		_change(Intent.CHASE, "suggestion ended")
+
+	_decide(senses)
+	return intent
+
+
+## Tries to put an outside intent in charge. Returns "" if it was accepted, otherwise the
+## reason it was refused. A refused suggestion leaves the state machine untouched.
+func suggest(intent_name: String, senses: EnemySenses) -> String:
+	var wanted := Intent.from_name(intent_name)
+	if wanted == Intent.INVALID:
+		return "unknown intent"
+	if not _is_possible(wanted, senses):
+		return "not possible right now"
+	if _cooldowns.get(wanted, 0.0) > 0.0:
+		return "on cooldown"
+	# Repeating the running intent extends it, but standing still must not last forever.
+	if wanted == intent and (wanted == Intent.TAUNT_ONLY
+			or wanted in [Intent.AMBUSH, Intent.RETREAT] and time_in_state > AMBUSH_TIME):
+		return "used for too long"
+	_change(wanted, "suggested")
+	suggestion_left = TAUNT_TIME if wanted == Intent.TAUNT_ONLY else SUGGESTION_TIME
+	return ""
+
+
+## The rules every intent must obey, whoever picked it.
+func _is_possible(wanted: int, senses: EnemySenses) -> bool:
+	match wanted:
+		Intent.CHASE:
+			return true
+		Intent.FLANK_LEFT, Intent.FLANK_RIGHT:
+			return senses.sees_player
+		Intent.RETREAT:
+			return senses.health_ratio < RECOVERED_HEALTH
+		Intent.AMBUSH:
+			return senses.cover_nearby
+		Intent.TAUNT_ONLY:
+			return true
+	return false
+
+
+func _can_start(wanted: int, senses: EnemySenses) -> bool:
+	return _cooldowns.get(wanted, 0.0) <= 0.0 and _is_possible(wanted, senses)
+
+
+func _decide(senses: EnemySenses) -> void:
+	# Survival comes first and may interrupt any state.
+	if intent != Intent.RETREAT and senses.health_ratio < LOW_HEALTH \
+			and _can_start(Intent.RETREAT, senses):
+		_change(Intent.RETREAT, "low health")
+		return
+	if senses.just_hit_player and intent != Intent.RETREAT \
+			and _can_start(Intent.TAUNT_ONLY, senses):
+		_change(Intent.TAUNT_ONLY, "landed a hit")
+		return
+	if time_in_state < MIN_STATE_TIME:
+		return
+
+	match intent:
+		Intent.CHASE:
+			if senses.sees_player and senses.player_aims_at_me \
+					and senses.distance > FLANK_MIN_DISTANCE and _can_start(_next_flank, senses):
+				_change(_next_flank, "player is aiming at me")
+				_next_flank = Intent.FLANK_RIGHT if intent == Intent.FLANK_LEFT \
+						else Intent.FLANK_LEFT
+			elif _time_unseen > LOST_SIGHT_DELAY and senses.distance > AMBUSH_MIN_DISTANCE \
+					and _can_start(Intent.AMBUSH, senses):
+				_change(Intent.AMBUSH, "lost sight of player")
+		Intent.FLANK_LEFT, Intent.FLANK_RIGHT:
+			if not senses.sees_player:
+				_change(Intent.CHASE, "flank blocked")
+			elif senses.distance < FLANK_MIN_DISTANCE * 0.6:
+				_change(Intent.CHASE, "close enough")
+			elif time_in_state > FLANK_TIME:
+				_change(Intent.CHASE, "flank finished")
+		Intent.RETREAT:
+			if senses.health_ratio >= RECOVERED_HEALTH:
+				_change(Intent.CHASE, "recovered")
+			elif time_in_state > RETREAT_MAX_TIME:
+				_change(Intent.CHASE, "retreat timed out")
+		Intent.AMBUSH:
+			if time_in_state > AMBUSH_TIME:
+				_change(Intent.CHASE, "nobody came")
+			elif not senses.cover_nearby:
+				_change(Intent.CHASE, "no cover left")
+		Intent.TAUNT_ONLY:
+			if time_in_state > TAUNT_TIME:
+				_change(Intent.CHASE, "taunt finished")
+
+
+func _change(new_intent: int, why: String) -> void:
+	if new_intent == intent:
+		return
+	# A cooldown starts when its state ends.
+	match intent:
+		Intent.FLANK_LEFT, Intent.FLANK_RIGHT:
+			_cooldowns[Intent.FLANK_LEFT] = FLANK_COOLDOWN
+			_cooldowns[Intent.FLANK_RIGHT] = FLANK_COOLDOWN
+		Intent.RETREAT:
+			_cooldowns[Intent.RETREAT] = RETREAT_COOLDOWN
+		Intent.AMBUSH:
+			_cooldowns[Intent.AMBUSH] = AMBUSH_COOLDOWN
+		Intent.TAUNT_ONLY:
+			_cooldowns[Intent.TAUNT_ONLY] = TAUNT_COOLDOWN
+	intent = new_intent
+	reason = why
+	time_in_state = 0.0
+	intent_changed.emit(intent, reason)
