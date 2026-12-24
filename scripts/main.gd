@@ -73,7 +73,7 @@ func _show_taunt(text: String) -> void:
 
 func _end_round(text: String) -> void:
 	_round_over = true
-	model.stop()
+	model.stop("the round ended")
 	message.text = text + "\nPress R to play again"
 	message.show()
 	# Deferred, because this can be called from inside a physics callback.

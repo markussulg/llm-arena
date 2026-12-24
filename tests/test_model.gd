@@ -15,6 +15,7 @@ var _most_open := 0
 var _content := ""
 var _code := 200
 var _delay_ms := 0
+var _load_delay_ms := 0
 
 
 func _initialize() -> void:
@@ -22,6 +23,7 @@ func _initialize() -> void:
 	_check(_server.listen(PORT, "127.0.0.1") == OK, "test server starts")
 	await _test_game()
 	await _test_no_ollama()
+	await _test_slow_load_outlives_the_round()
 	await _test_every_intent_from_reply_to_movement()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -98,25 +100,20 @@ func _test_game() -> void:
 	await _until(func() -> bool: return model.is_down)
 	_check("model 'x' not found" in model.status, "shows Ollama's own error")
 
-	# Giving up on an answer must not wait for it. This happens on timeouts, at the end of a
-	# round and on restart.
+	# Giving up on an answer must not wait for it. This happens on timeouts and round ends.
 	_code = 200
+	await _until(func() -> bool: return not model.is_down)
 	_delay_ms = 3000
-	model.stop()
-	model.set_process(true)
-	model._loaded = true
-	model._next_ask_ms = 0
 	before = _requests.size()
-	await _until(func() -> bool: return _requests.size() > before)
+	await _until(func() -> bool: return _requests.size() > before + 1)
 	var stop_began := Time.get_ticks_msec()
-	model.stop()
+	model.stop("the round ended")
 	_check(Time.get_ticks_msec() - stop_began < 50, "cancelling does not freeze the game")
-	_check("cancelled" in model.status, "a cancelled request is logged")
 
 	main.queue_free()
 	await process_frame
 	var lines := FileAccess.get_file_as_string(RequestLog.PATH).strip_edges().split("\n")
-	for word: String in ["accepted", "refused", "invalid", "late", "failed"]:
+	for word: String in ["accepted", "cancelled", "refused", "invalid", "late", "failed"]:
 		_check("," + word + "," in "\n".join(lines), "%s requests are in the log" % word)
 
 
@@ -132,7 +129,8 @@ func _test_no_ollama() -> void:
 	_check("Is Ollama running?" in text, "says that Ollama is missing (%s)" % text)
 	_check(Time.get_ticks_msec() - start < 4000, "says so within seconds")
 	model.base_url = "http://127.0.0.1:%d" % PORT
-	model._next_ask_ms = 0
+	model._loader.want(model.model, model.base_url)
+	model._loader._next_try_ms = 0
 	_code = 200
 	_delay_ms = 0
 	_peers.clear()
@@ -141,6 +139,32 @@ func _test_no_ollama() -> void:
 	_check(not model.is_down, "connects by itself once Ollama is up")
 	main.queue_free()
 	await process_frame
+
+
+## Losing and restarting while the model loads must not start the load over.
+func _test_slow_load_outlives_the_round() -> void:
+	_requests.clear()
+	_load_delay_ms = 2000
+	for round_number in 3:
+		var main: Node2D = load("res://scenes/main.tscn").instantiate()
+		var model: EnemyModel = main.get_node("EnemyModel")
+		model.model = "slow"
+		model.base_url = "http://127.0.0.1:%d" % PORT
+		root.add_child(main)
+		if round_number < 2:
+			var finish := Time.get_ticks_msec() + 600
+			await _until(func() -> bool: return Time.get_ticks_msec() > finish)
+			_check(model.status.begins_with("Loading slow"), "shows the loading (%s)" % model.status)
+			main.get_node("Player").take_damage(999)
+			await _until(func() -> bool: return true)
+		else:
+			await _until(func() -> bool: return "accepted" in model.status)
+			_check("accepted" in model.status, "the model answers in a later round")
+		main.queue_free()
+		await process_frame
+	var loads := _requests.filter(func(request: Dictionary) -> bool: return request.messages.is_empty())
+	_check(loads.size() == 1, "one load request for all rounds (%d)" % loads.size())
+	_load_delay_ms = 0
 
 
 ## The model answers, and the enemy's body must do what the answer says.
@@ -184,7 +208,7 @@ func _test_every_intent_from_reply_to_movement() -> void:
 			_:
 				_check(moved.length() > 60.0, intent_name + " heads for cover")
 		if intent_name == "chase":
-			model.stop()
+			model.stop("test")
 			await _until(func() -> bool: return enemy.brain.suggestion_left <= 0.0)
 			_check(enemy.brain.reason != "model", "without new answers the state machine takes over")
 		main.queue_free()
@@ -214,7 +238,7 @@ func _serve() -> void:
 			if "\r\n\r\n" in peer.data and json.parse(peer.data.split("\r\n\r\n", true, 1)[1]) == OK:
 				_requests.append(json.data)
 				var is_load: bool = json.data.messages.is_empty()
-				peer.answer_at = Time.get_ticks_msec() + (0 if is_load else _delay_ms)
+				peer.answer_at = Time.get_ticks_msec() + (_load_delay_ms if is_load else _delay_ms)
 		elif Time.get_ticks_msec() >= peer.answer_at:
 			var body := JSON.stringify({"message": {"role": "assistant", "content": _content}, "eval_duration": 5e6})
 			if _code != 200:

@@ -8,10 +8,13 @@ const COLUMNS: PackedStringArray = [
 	"load_ms", "prompt_ms", "generate_ms", "intent", "taunt", "detail",
 ]
 
-var _file: FileAccess
+## Shared, so that all requests append to the same open file.
+static var _file: FileAccess
+static var _is_open := false
 
 
-func _init() -> void:
+static func _open() -> void:
+	_is_open = true
 	var is_new := not FileAccess.file_exists(PATH)
 	_file = FileAccess.open(PATH, FileAccess.WRITE if is_new else FileAccess.READ_WRITE)
 	if _file == null:
@@ -24,7 +27,9 @@ func _init() -> void:
 
 
 ## `entry` uses the names in COLUMNS. Missing ones are left empty.
-func write(entry: Dictionary) -> void:
+static func write(entry: Dictionary) -> void:
+	if not _is_open:
+		_open()
 	print("[model] %s %s in %d ms %s %s" % [
 		entry.kind, entry.result, entry.total_ms, entry.get("intent", ""), entry.get("detail", ""),
 	])
