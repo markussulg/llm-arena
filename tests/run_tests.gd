@@ -108,6 +108,7 @@ func _test_suggestions() -> void:
 func _test_every_intent_moves_the_body() -> void:
 	for intent in Intent.NAMES.size():
 		var main: Node2D = load("res://scenes/main.tscn").instantiate()
+		main.get_node("EnemyModel").enabled = false
 		root.add_child(main)
 		var player: Player = main.get_node("Player")
 		var enemy: Enemy = main.get_node("Enemy")
@@ -142,6 +143,6 @@ func _test_every_intent_moves_the_body() -> void:
 						intent_name + " gets out of sight")
 			Intent.TAUNT_ONLY:
 				_check(moved.length() < 1.0, "taunt_only stands still")
-				_check(main.get_node("Hud/Taunt").visible, "taunt_only shows a taunt")
+				_check(main.get_node("Hud/SpeechBubble").visible, "taunt_only shows a taunt")
 		main.queue_free()
 		await process_frame

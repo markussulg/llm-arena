@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/arena.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/enemy_model.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/speech_bubble.gd" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="back"]
 bg_color = Color(0.09, 0.106, 0.149, 1)
@@ -37,6 +39,10 @@ script = ExtResource("2")
 [node name="Enemy" parent="." node_paths=PackedStringArray("arena", "player") instance=ExtResource("4")]
 arena = NodePath("../Arena")
 player = NodePath("../Player")
+
+[node name="EnemyModel" type="Node" parent="." node_paths=PackedStringArray("enemy")]
+script = ExtResource("5")
+enemy = NodePath("../Enemy")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
@@ -76,8 +82,20 @@ theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Taunt" type="Label" parent="Hud"]
+[node name="ModelStatus" type="Label" parent="Hud"]
+offset_left = 50.0
+offset_top = 680.0
+offset_right = 1230.0
+offset_bottom = 720.0
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+clip_text = true
+
+[node name="SpeechBubble" type="Control" parent="Hud"]
 visible = false
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0.09, 0.106, 0.149, 1)
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="Label" type="Label" parent="Hud/SpeechBubble"]
+theme_override_colors/font_color = Color(0.09, 0.106, 0.149, 1)
 theme_override_font_sizes/font_size = 18

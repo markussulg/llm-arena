@@ -90,7 +90,8 @@ func _sense() -> void:
 	var to_me := position - player.position
 	senses.distance = to_me.length()
 	senses.sees_player = arena.is_clear(position, player.position)
-	senses.player_aims_at_me = absf(player.aim_direction.angle_to(to_me)) < AIM_ANGLE
+	senses.player_aims_at_me = senses.sees_player \
+			and absf(player.aim_direction.angle_to(to_me)) < AIM_ANGLE
 	senses.health_ratio = health / MAX_HEALTH
 	senses.player_health_ratio = float(player.health) / Player.MAX_HEALTH
 	senses.just_hit_player = _landed_hit

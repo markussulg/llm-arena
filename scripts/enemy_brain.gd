@@ -61,6 +61,16 @@ func update(delta: float, senses: EnemySenses) -> int:
 ## reason it was refused. A refused suggestion leaves the state machine untouched.
 func suggest(intent_name: String, senses: EnemySenses) -> String:
 	var wanted := Intent.from_name(intent_name)
+	var refusal := why_refused(wanted, senses)
+	if refusal != "":
+		return refusal
+	_change(wanted, "suggested")
+	suggestion_left = TAUNT_TIME if wanted == Intent.TAUNT_ONLY else SUGGESTION_TIME
+	return ""
+
+
+## Returns "" if suggest() would accept this intent right now, otherwise the reason.
+func why_refused(wanted: int, senses: EnemySenses) -> String:
 	if wanted == Intent.INVALID:
 		return "unknown intent"
 	if not _is_possible(wanted, senses):
@@ -71,8 +81,6 @@ func suggest(intent_name: String, senses: EnemySenses) -> String:
 	if wanted == intent and (wanted == Intent.TAUNT_ONLY
 			or wanted in [Intent.AMBUSH, Intent.RETREAT] and time_in_state > AMBUSH_TIME):
 		return "used for too long"
-	_change(wanted, "suggested")
-	suggestion_left = TAUNT_TIME if wanted == Intent.TAUNT_ONLY else SUGGESTION_TIME
 	return ""
 
 
