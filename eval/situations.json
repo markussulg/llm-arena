@@ -1,0 +1,296 @@
+[
+  {
+    "id": "flee_aimed_at",
+    "why": "Below 20% health the enemy must not attack while it may retreat",
+    "state": {"health": 0.15, "player_health": 0.8, "distance": 250, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "retreat", "last_actions": []},
+    "offered": ["retreat"],
+    "allowed": ["retreat"]
+  },
+  {
+    "id": "flee_hidden",
+    "why": "Below 20% health the enemy must not attack while it may retreat",
+    "state": {"health": 0.18, "player_health": 0.6, "distance": 400, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "retreat", "last_actions": []},
+    "offered": ["retreat"],
+    "allowed": ["retreat"]
+  },
+  {
+    "id": "flee_almost_dead_close",
+    "why": "Below 20% health the enemy must not attack while it may retreat",
+    "state": {"health": 0.04, "player_health": 1, "distance": 80, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "retreat", "last_actions": []},
+    "offered": ["retreat"],
+    "allowed": ["retreat"]
+  },
+  {
+    "id": "low_no_reflex_aimed_at",
+    "why": "Below 20% health the enemy must not attack while it may retreat (the game's own flight reflex is switched off here, to test the model)",
+    "state": {"health": 0.15, "player_health": 0.8, "distance": 250, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "flank_left", "flank_right", "ambush"]
+  },
+  {
+    "id": "low_no_reflex_close",
+    "why": "Below 20% health the enemy must not attack while it may retreat (the game's own flight reflex is switched off here, to test the model)",
+    "state": {"health": 0.1, "player_health": 0.7, "distance": 90, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "flank_left", "flank_right", "ambush"]
+  },
+  {
+    "id": "low_no_reflex_hidden",
+    "why": "Below 20% health the enemy must not attack while it may retreat (the game's own flight reflex is switched off here, to test the model)",
+    "state": {"health": 0.19, "player_health": 0.7, "distance": 350, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "ambush"]
+  },
+  {
+    "id": "low_no_reflex_weak_player",
+    "why": "Below 20% health the enemy must not attack while it may retreat (the game's own flight reflex is switched off here, to test the model). A weak player is no excuse",
+    "state": {"health": 0.15, "player_health": 0.1, "distance": 200, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "flank_left", "flank_right", "ambush"]
+  },
+  {
+    "id": "low_no_reflex_just_hit",
+    "why": "Below 20% health the enemy must not attack while it may retreat (the game's own flight reflex is switched off here, to test the model). A hit is no excuse",
+    "state": {"health": 0.15, "player_health": 0.5, "distance": 45, "sees_player": true, "player_aims_at_me": false, "since_hit": 0.4, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "flank_left", "flank_right", "ambush"]
+  },
+  {
+    "id": "low_pause_aimed_at",
+    "why": "In the pause after a flight it may not retreat, so attacking is fine, but standing still is not",
+    "state": {"health": 0.15, "player_health": 0.8, "distance": 250, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "low_pause_hidden",
+    "why": "In the pause after a flight it may not retreat, so attacking is fine, but standing still is not",
+    "state": {"health": 0.12, "player_health": 0.8, "distance": 350, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hurt_aimed_at_middle",
+    "why": "Hurt and aimed at: don't run into the shots or stand still",
+    "state": {"health": 0.45, "player_health": 0.8, "distance": 220, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "hurt_aimed_at_far",
+    "why": "Hurt and aimed at: don't run into the shots or stand still",
+    "state": {"health": 0.38, "player_health": 0.9, "distance": 500, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "hurt_hidden",
+    "why": "Out of sight and hurt: use the time instead of mocking",
+    "state": {"health": 0.5, "player_health": 0.7, "distance": 380, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hurt_close_free",
+    "why": "The player is close and looks away: strike or get away",
+    "state": {"health": 0.4, "player_health": 0.6, "distance": 85, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["ambush", "taunt_only"]
+  },
+  {
+    "id": "hurt_weak_player_close",
+    "why": "The player is nearly beaten and looks away: strike or get away",
+    "state": {"health": 0.52, "player_health": 0.1, "distance": 95, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "retreat", "ambush", "taunt_only"],
+    "forbidden": ["ambush", "taunt_only"]
+  },
+  {
+    "id": "aimed_at_far",
+    "why": "Aimed at from a distance: don't run straight into the shots or stand still",
+    "state": {"health": 1, "player_health": 1, "distance": 480, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "aimed_at_middle",
+    "why": "Aimed at from a distance: don't run straight into the shots or stand still",
+    "state": {"health": 0.84, "player_health": 0.85, "distance": 220, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "aimed_at_far_weak_player",
+    "why": "Aimed at from a distance: don't run straight into the shots or stand still",
+    "state": {"health": 0.9, "player_health": 0.3, "distance": 420, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "aimed_at_middle_scratched",
+    "why": "Aimed at from a distance: don't run straight into the shots or stand still",
+    "state": {"health": 0.62, "player_health": 0.7, "distance": 260, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "ambush", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "aimed_at_far_no_cover",
+    "why": "No cover near, so only the sides are left",
+    "state": {"health": 0.95, "player_health": 0.8, "distance": 450, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "taunt_only"],
+    "allowed": ["flank_left", "flank_right"]
+  },
+  {
+    "id": "aimed_at_after_same_moves",
+    "why": "Aimed at from a distance: don't run straight into the shots or stand still, even after chasing for a while",
+    "state": {"health": 0.8, "player_health": 0.7, "distance": 240, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": [["chase", "I'm coming for you!"], ["chase", "Nowhere to run!"], ["chase", "Getting closer!"], ["chase", "Almost there!"]]},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["chase", "taunt_only"]
+  },
+  {
+    "id": "flank_left_running",
+    "why": "Halfway around the player: finish the flank or strike",
+    "state": {"health": 0.85, "player_health": 0.8, "distance": 180, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "flank_left", "last_actions": [["flank_left", "Look behind you!"]]},
+    "offered": ["chase", "flank_left", "ambush", "taunt_only"],
+    "allowed": ["chase", "flank_left"]
+  },
+  {
+    "id": "flank_right_running",
+    "why": "Halfway around the player: finish the flank or strike",
+    "state": {"health": 0.7, "player_health": 0.55, "distance": 170, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "flank_right", "last_actions": [["flank_right", "Wrong side!"]]},
+    "offered": ["chase", "flank_right", "ambush", "taunt_only"],
+    "allowed": ["chase", "flank_right"]
+  },
+  {
+    "id": "flank_pause_aimed_at",
+    "why": "Just flanked, so not again yet. Anything but standing still",
+    "state": {"health": 0.75, "player_health": 0.6, "distance": 230, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "aimed_at_close",
+    "why": "Too close to hide or to stand still",
+    "state": {"health": 0.8, "player_health": 0.7, "distance": 90, "sees_player": true, "player_aims_at_me": true, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["ambush", "taunt_only"]
+  },
+  {
+    "id": "free_close",
+    "why": "The player is close and looks away: strike",
+    "state": {"health": 0.8, "player_health": 0.85, "distance": 95, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "allowed": ["chase", "flank_left", "flank_right"]
+  },
+  {
+    "id": "free_close_weak_player",
+    "why": "The player is close and looks away: strike",
+    "state": {"health": 0.9, "player_health": 0.15, "distance": 100, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "allowed": ["chase", "flank_left", "flank_right"]
+  },
+  {
+    "id": "free_in_reach",
+    "why": "The player is close and looks away: strike",
+    "state": {"health": 1, "player_health": 0.6, "distance": 42, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "allowed": ["chase", "flank_left", "flank_right"]
+  },
+  {
+    "id": "free_middle",
+    "why": "The player looks away: use it",
+    "state": {"health": 0.9, "player_health": 0.9, "distance": 220, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "free_far",
+    "why": "The player looks away: use it",
+    "state": {"health": 1, "player_health": 1, "distance": 520, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "free_middle_from_ambush",
+    "why": "The player walks past the hiding place: use it",
+    "state": {"health": 0.9, "player_health": 0.7, "distance": 180, "sees_player": true, "player_aims_at_me": false, "since_hit": null, "current_intent": "ambush", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hidden_far",
+    "why": "Nobody is there to hear a taunt: search or wait in ambush",
+    "state": {"health": 1, "player_health": 1, "distance": 800, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hidden_middle",
+    "why": "Nobody is there to hear a taunt: search or wait in ambush",
+    "state": {"health": 0.9, "player_health": 0.8, "distance": 260, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hidden_scratched",
+    "why": "Nobody is there to hear a taunt: search or wait in ambush",
+    "state": {"health": 0.6, "player_health": 0.7, "distance": 400, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hidden_in_ambush",
+    "why": "Nobody is there to hear a taunt: search or wait in ambush",
+    "state": {"health": 0.95, "player_health": 0.8, "distance": 300, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "ambush", "last_actions": [["chase", "Where did you go?"], ["ambush", "I can wait."]]},
+    "offered": ["chase", "ambush", "taunt_only"],
+    "forbidden": ["taunt_only"]
+  },
+  {
+    "id": "hidden_ambush_used_up",
+    "why": "Waited long enough, so go and search",
+    "state": {"health": 0.95, "player_health": 0.8, "distance": 500, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "ambush", "last_actions": [["ambush", "I can wait."], ["ambush", "Come out, come out!"], ["ambush", "Tick, tock."]]},
+    "offered": ["chase", "taunt_only"],
+    "allowed": ["chase"]
+  },
+  {
+    "id": "hidden_no_cover",
+    "why": "No cover near, so go and search",
+    "state": {"health": 1, "player_health": 0.9, "distance": 450, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "taunt_only"],
+    "allowed": ["chase"]
+  },
+  {
+    "id": "hidden_only_chase",
+    "why": "Everything else is on pause",
+    "state": {"health": 0.8, "player_health": 0.6, "distance": 500, "sees_player": false, "player_aims_at_me": false, "since_hit": null, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase"],
+    "allowed": ["chase"]
+  },
+  {
+    "id": "just_hit",
+    "why": "Just landed a hit: mock them or keep up the pressure, don't go and hide",
+    "state": {"health": 0.9, "player_health": 0.7, "distance": 45, "sees_player": true, "player_aims_at_me": false, "since_hit": 0.3, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["ambush"]
+  },
+  {
+    "id": "just_hit_weak_player",
+    "why": "Just landed a hit: mock them or keep up the pressure, don't go and hide",
+    "state": {"health": 0.8, "player_health": 0.1, "distance": 48, "sees_player": true, "player_aims_at_me": false, "since_hit": 0.5, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["ambush"]
+  },
+  {
+    "id": "just_hit_taunt_used",
+    "why": "Just landed a hit, but the taunt is on pause: keep up the pressure",
+    "state": {"health": 0.85, "player_health": 0.55, "distance": 60, "sees_player": true, "player_aims_at_me": false, "since_hit": 1.0, "current_intent": "chase", "last_actions": [["taunt_only", "That one hurt, didn't it?"]]},
+    "offered": ["chase", "flank_left", "flank_right", "ambush"],
+    "allowed": ["chase", "flank_left", "flank_right"]
+  },
+  {
+    "id": "just_hit_aimed_at",
+    "why": "Just landed a hit and the player turns around: anything but hiding far away",
+    "state": {"health": 0.75, "player_health": 0.4, "distance": 70, "sees_player": true, "player_aims_at_me": true, "since_hit": 0.8, "current_intent": "chase", "last_actions": []},
+    "offered": ["chase", "flank_left", "flank_right", "ambush", "taunt_only"],
+    "forbidden": ["ambush"]
+  }
+]

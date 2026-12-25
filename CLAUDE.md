@@ -14,6 +14,12 @@ godot --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd   # s
 godot --headless --path . --script res://tests/test_model.gd                 # model connection, about 20 s
 ```
 
+```
+python eval/run_eval.py --model ministral-3:3b --prompt v2   # score a model, needs Ollama
+python eval/compare.py --models llama3.2:3b qwen3.5:4b --prompts v1 v2   # several, as a table
+python eval/test_run_eval.py                  # checks the scoring, no Ollama needed
+```
+
 - `test_model.gd` runs in real time: never add `--fixed-fps`.
 - It uses ports 11435 and 11436, so never run two copies at once.
 - It writes its fake requests to the same CSV log as the game. Don't read those rows as real timings.
@@ -29,13 +35,16 @@ godot --headless --path . --script res://tests/test_model.gd                 # m
 - **Every request gets a line in the log** through `RequestLog.write()`, with its time and result, also failed and cancelled ones.
 - **Loading the model lives outside the round** (`ModelLoader`). A restart must not cancel it.
 
+- **The game and the test set must ask the same.** The prompt lives in `prompts/`. The rest of the request is built twice: in `EnemyModel.describe()` and `request_body()`, and in `eval/run_eval.py`. Change both. `run_tests.gd` fails if they differ. After changing situations or the request, run `run_eval.py` once to update `eval/samples.json`.
+
 ## Conventions
 
 - Typed GDScript, tabs, constants with units or meaning in a `##` comment.
 - `EnemyBrain` stays pure logic: no nodes, no physics, no time functions. That keeps it testable.
 - Comments say why, not what.
 - Commit the `.uid` file that Godot creates next to each new script.
-- Godot imports every file it finds, and treats `.csv` as translations. Folders without game files need an empty `.gdignore`, as in `docs/`.
+- Godot imports every file it finds, and treats `.csv` as translations. Folders without game files need an empty `.gdignore`, as in `docs/` and `eval/`.
+- An exported game contains `prompts/` only if the export filter includes `*.txt`.
 - A node's own `_draw()` covers its own text, so put text in a child node (see `speech_bubble.gd`).
 
 ## When changing things

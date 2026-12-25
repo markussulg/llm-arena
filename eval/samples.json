@@ -1,0 +1,1892 @@
+{
+ "flee_aimed_at": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (15% health). The player has 80% health.\nThe player is at medium range and is aiming at you.\nYou are doing: retreat.\nAllowed intents: retreat"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "flee_hidden": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (18% health). The player has 60% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: retreat.\nAllowed intents: retreat"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "flee_almost_dead_close": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (4% health). The player has 100% health.\nThe player is very close and is not aiming at you.\nYou are doing: retreat.\nAllowed intents: retreat"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_no_reflex_aimed_at": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (15% health). The player has 80% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_no_reflex_close": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (10% health). The player has 70% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_no_reflex_hidden": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (19% health). The player has 70% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_no_reflex_weak_player": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (15% health). The player has 10% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_no_reflex_just_hit": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (15% health). The player has 50% health.\nYou just hurt the player.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_pause_aimed_at": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (15% health). The player has 80% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "low_pause_hidden": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are badly hurt (12% health). The player has 80% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hurt_aimed_at_middle": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (45% health). The player has 80% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hurt_aimed_at_far": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (38% health). The player has 90% health.\nThe player is far away and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hurt_hidden": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (50% health). The player has 70% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hurt_close_free": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (40% health). The player has 60% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hurt_weak_player_close": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (52% health). The player has 10% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, retreat, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_far": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (100% health). The player has 100% health.\nThe player is far away and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_middle": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (84% health). The player has 85% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_far_weak_player": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 30% health.\nThe player is far away and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_middle_scratched": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (62% health). The player has 70% health.\nThe player is at medium range and is aiming at you.\nYou are doing: ambush.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_far_no_cover": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (95% health). The player has 80% health.\nThe player is far away and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_after_same_moves": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (80% health). The player has 70% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nYour last actions, oldest first:\n- chase: \"I'm coming for you!\"\n- chase: \"Nowhere to run!\"\n- chase: \"Getting closer!\"\n- chase: \"Almost there!\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "flank_left_running": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (85% health). The player has 80% health.\nThe player is at medium range and is aiming at you.\nYou are doing: flank_left.\nYour last actions, oldest first:\n- flank_left: \"Look behind you!\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, flank_left, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "flank_right_running": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (70% health). The player has 55% health.\nThe player is at medium range and is not aiming at you.\nYou are doing: flank_right.\nYour last actions, oldest first:\n- flank_right: \"Wrong side!\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "flank_pause_aimed_at": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (75% health). The player has 60% health.\nThe player is at medium range and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "aimed_at_close": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (80% health). The player has 70% health.\nThe player is very close and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_close": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (80% health). The player has 85% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_close_weak_player": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 15% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_in_reach": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (100% health). The player has 60% health.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_middle": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 90% health.\nThe player is at medium range and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_far": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (100% health). The player has 100% health.\nThe player is far away and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "free_middle_from_ambush": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 70% health.\nThe player is at medium range and is not aiming at you.\nYou are doing: ambush.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_far": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (100% health). The player has 100% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_middle": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 80% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_scratched": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are hurt (60% health). The player has 70% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_in_ambush": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (95% health). The player has 80% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: ambush.\nYour last actions, oldest first:\n- chase: \"Where did you go?\"\n- ambush: \"I can wait.\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_ambush_used_up": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (95% health). The player has 80% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: ambush.\nYour last actions, oldest first:\n- ambush: \"I can wait.\"\n- ambush: \"Come out, come out!\"\n- ambush: \"Tick, tock.\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_no_cover": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (100% health). The player has 90% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "hidden_only_chase": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (80% health). The player has 60% health.\nYou cannot see the player. They are behind a wall.\nYou are doing: chase.\nAllowed intents: chase"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "just_hit": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (90% health). The player has 70% health.\nYou just hurt the player.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "just_hit_weak_player": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (80% health). The player has 10% health.\nYou just hurt the player.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "just_hit_taunt_used": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (85% health). The player has 55% health.\nYou just hurt the player.\nThe player is very close and is not aiming at you.\nYou are doing: chase.\nYour last actions, oldest first:\n- taunt_only: \"That one hurt, didn't it?\"\nSay something new. Do not reuse those sentences or how they begin.\nAllowed intents: chase, flank_left, flank_right, ambush"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ },
+ "just_hit_aimed_at": {
+  "model": "model",
+  "messages": [
+   {
+    "role": "system",
+    "content": "prompt"
+   },
+   {
+    "role": "user",
+    "content": "You are healthy (75% health). The player has 40% health.\nYou just hurt the player.\nThe player is very close and is aiming at you.\nYou are doing: chase.\nAllowed intents: chase, flank_left, flank_right, ambush, taunt_only"
+   }
+  ],
+  "format": {
+   "type": "object",
+   "properties": {
+    "intent": {
+     "type": "string",
+     "enum": [
+      "chase",
+      "flank_left",
+      "flank_right",
+      "retreat",
+      "ambush",
+      "taunt_only"
+     ]
+    },
+    "taunt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "intent",
+    "taunt"
+   ]
+  },
+  "stream": false,
+  "think": false,
+  "keep_alive": "30m",
+  "options": {
+   "temperature": 0.8,
+   "num_predict": 80
+  }
+ }
+}

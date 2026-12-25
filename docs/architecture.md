@@ -41,7 +41,9 @@ Enemy._act()  <-  intent                     RequestLog: every request, with its
 | `scripts/model_loader.gd` | Loads the model once per game, outside the round |
 | `scripts/request_log.gd` | Console and CSV log |
 | `scripts/speech_bubble.gd` | The bubble |
-| `tests/run_tests.gd` | State machine, rules, movement |
+| `prompts/` | The model's instructions, shared with the test set. The game uses v2 |
+| `eval/` | The test set for models, see [evaluation.md](evaluation.md) |
+| `tests/run_tests.gd` | State machine, rules, movement, and that `eval/` asks what the game asks |
 | `tests/test_model.gd` | Connection and validator, against a pretend Ollama |
 
 ## What happens to an answer

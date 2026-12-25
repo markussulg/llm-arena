@@ -11,7 +11,7 @@ not there.
 
 You need Godot 4.5 or newer, and Ollama.
 
-1. `ollama pull llama3.2:3b`
+1. `ollama pull ministral-3:3b`
 2. Import `project.godot` in Godot and press F5.
 
 The line at the bottom of the screen shows the model's status. An orange "AI OFF" line means the
@@ -44,6 +44,17 @@ godot --headless --path . --script res://tests/test_model.gd
 The first tests the state machine and movement. The second plays against a pretend Ollama, so it
 needs no model.
 
+## Score a model
+
+```
+python eval/run_eval.py --model ministral-3:3b --prompt v2
+python eval/compare.py --models llama3.2:3b qwen3.5:4b ministral-3:3b --prompts v1 v2
+```
+
+The first asks the model about 42 situations and prints how often it answers well, as a percentage. The
+second does that for several models and prompts, and makes a table. Close the
+game first. Details are in [docs/evaluation.md](docs/evaluation.md).
+
 ## Request log
 
 Every model request is timed and written to
@@ -54,5 +65,5 @@ Every model request is timed and written to
 - [TODO.md](TODO.md): what is done, what comes next, open decisions
 - [docs/architecture.md](docs/architecture.md): how the parts work together
 - [docs/problems-and-fixes.md](docs/problems-and-fixes.md): what went wrong and how it was fixed
-- [docs/evaluation-plan.md](docs/evaluation-plan.md): the plan for the test set and model comparison
+- [docs/evaluation.md](docs/evaluation.md): the test set, how it scores, and the model comparison
 - [CLAUDE.md](CLAUDE.md): rules for working on the code with Claude

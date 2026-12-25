@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_test_suggestions()
 	_test_fleeing_beats_the_model()
 	_test_memory()
+	_test_eval_matches_the_game()
 	await _test_every_intent_moves_the_body()
 	await _test_flank_goes_around_the_player()
 	print("%d checks, %d failed" % [_checks, _failures])
@@ -166,6 +167,43 @@ func _test_memory() -> void:
 	for i in EnemyMemory.REMEMBERED:
 		memory.add("chase", "Line number %d" % i)
 	_check(not memory.is_repeat("You'll never catch me!"), "old taunts may come back")
+
+
+## eval/run_eval.py builds the requests in Python. If the game's prompt changes, the score would
+## silently be about a different game, so every situation is built here again and compared.
+func _test_eval_matches_the_game() -> void:
+	for prompt: String in ["v1", "v2"]:
+		_check(EnemyModel.read_prompt("res://prompts/%s.txt" % prompt).begins_with("You are the enemy"), "reads prompt " + prompt)
+	var situations: Array = JSON.parse_string(FileAccess.get_file_as_string("res://eval/situations.json"))
+	var samples: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://eval/samples.json"))
+	_check(situations.size() == samples.size(), "eval/samples.json is up to date (run eval/run_eval.py)")
+	for situation: Dictionary in situations:
+		var state: Dictionary = situation.state
+		var senses := EnemySenses.new()
+		senses.health_ratio = state.health
+		senses.player_health_ratio = state.player_health
+		senses.distance = state.distance
+		senses.sees_player = state.sees_player
+		senses.player_aims_at_me = state.player_aims_at_me
+		senses.since_hit = INF if state.since_hit == null else state.since_hit
+		senses.cover_nearby = "ambush" in situation.offered
+		var memory := EnemyMemory.new()
+		for action: Array in state.last_actions:
+			memory.add(action[0], action[1])
+		var offered: Array[String] = []
+		offered.assign(situation.offered)
+		var brain := EnemyBrain.new()
+		brain.intent = Intent.from_name(state.current_intent)
+
+		var body := EnemyModel.request_body("model", "prompt",
+				EnemyModel.describe(senses, brain.intent, offered, memory), offered)
+		body.format = IntentAnswer.schema(Intent.NAMES)
+		# Through text and back, because JSON has only one kind of number.
+		_check(JSON.parse_string(JSON.stringify(body)) == samples.get(situation.id),
+				"game and eval ask the same in " + situation.id)
+		var possible := brain.allowed_intents(senses)
+		_check(offered.all(func(intent_name: String) -> bool: return intent_name in possible),
+				"%s offers only what the game can offer (%s)" % [situation.id, possible])
 
 
 ## Runs the real scene. The player stands still and the enemy is given each intent in turn.

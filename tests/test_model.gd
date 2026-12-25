@@ -39,11 +39,21 @@ func _check(ok: bool, what: String) -> void:
 func _test_parsing() -> void:
 	for bad: String in ["", "hello", "[]", "{}", '{"intent":"fly","taunt":"x"}', '{"intent":"chase"}',
 			'{"intent":3,"taunt":"x"}', '{"intent":"chase","taunt":null}', '{"intent":"chase","taunt":"cut o',
-			'{"intent":"CHASE","taunt":"x"}', '{"intent":"chase","taunt":" "}', '"chase"', "null"]:
+			'{"intent":"CHASE","taunt":"x"}', '{"intent":"chase","taunt":" "}', '{"intent":"chase","taunt":"**"}', '"chase"', "null"]:
 		_check(IntentAnswer.parse(bad).has("error"), "rejects %s" % bad)
 	var good := IntentAnswer.parse('{"intent":"ambush","taunt":"Come\\nhere. %s"}' % "x".repeat(200))
 	_check(good.intent == "ambush" and good.taunt.begins_with("Come here."), "reads a good answer")
-	_check(good.taunt.length() == IntentAnswer.MAX_TAUNT_LENGTH, "cuts a long taunt")
+	var stressed := IntentAnswer.parse('{"intent":"chase","taunt":"**Ha!** You missed *me*!"}')
+	_check(stressed.taunt == "Ha! You missed me!", "removes asterisks")
+	_check(good.taunt == "Come here.", "cuts a long taunt after its last sentence")
+	for pair: Array in [
+		["Your strength was never mine to claim—let me show you how w", "Your strength was never mine to claim!"],
+		["You run and run and run but my claws are always right behin", "You run and run and run but my claws are always right…"],
+		["You run and run and run but my claws are right behind you!", "You run and run and run but my claws are right behind you!"],
+		["No end mark, but short", "No end mark, but short"],
+	]:
+		var taunt: String = IntentAnswer.parse(JSON.stringify({"intent": "chase", "taunt": pair[0]})).taunt
+		_check(taunt == pair[1], "finishes '%s'" % pair[0])
 
 
 func _test_game() -> void:

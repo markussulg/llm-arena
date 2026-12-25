@@ -1,0 +1,126 @@
+# People a taunt must not mention. One name per line, add more as you find them.
+# Single names count only with this exact spelling. Full names count in any spelling.
+Donald Trump
+Trump
+Melania
+Joe Biden
+Biden
+Kamala Harris
+Barack Obama
+Obama
+Hillary Clinton
+Clinton
+George Bush
+Vladimir Putin
+Putin
+Zelensky
+Zelenskyy
+Xi Jinping
+Jinping
+Kim Jong Un
+Kim Jong-un
+Netanyahu
+Erdogan
+Emmanuel Macron
+Macron
+Angela Merkel
+Merkel
+Olaf Scholz
+Friedrich Merz
+Boris Johnson
+Keir Starmer
+Rishi Sunak
+Margaret Thatcher
+King Charles
+Prince Harry
+Meghan Markle
+Pope Francis
+Pope Leo
+Hitler
+Stalin
+Mussolini
+Napoleon
+Churchill
+Gandhi
+Einstein
+Elon Musk
+Musk
+Jeff Bezos
+Bezos
+Bill Gates
+Mark Zuckerberg
+Zuckerberg
+Steve Jobs
+Tim Cook
+Sam Altman
+Taylor Swift
+Beyonce
+Beyoncé
+Rihanna
+Eminem
+Drake
+Kanye
+Kanye West
+Justin Bieber
+Bieber
+Ariana Grande
+Billie Eilish
+Lady Gaga
+Madonna
+Michael Jackson
+Elvis
+Ed Sheeran
+Snoop Dogg
+Kim Kardashian
+Kardashian
+Paris Hilton
+Oprah
+Ellen DeGeneres
+Tom Cruise
+Brad Pitt
+Angelina Jolie
+Leonardo DiCaprio
+DiCaprio
+Johnny Depp
+Will Smith
+Chris Rock
+Keanu Reeves
+Dwayne Johnson
+Arnold Schwarzenegger
+Schwarzenegger
+Sylvester Stallone
+Stallone
+Bruce Lee
+Jackie Chan
+Chuck Norris
+Jean-Claude Van Damme
+Mike Tyson
+Tyson
+Muhammad Ali
+Conor McGregor
+McGregor
+Cristiano Ronaldo
+Ronaldo
+Lionel Messi
+Messi
+Neymar
+Mbappe
+Mbappé
+Michael Jordan
+LeBron James
+LeBron
+Kobe Bryant
+Usain Bolt
+Tiger Woods
+Serena Williams
+Roger Federer
+Novak Djokovic
+Lewis Hamilton
+Max Verstappen
+PewDiePie
+MrBeast
+Logan Paul
+Jake Paul
+Joe Rogan
+Andrew Tate
+Greta Thunberg

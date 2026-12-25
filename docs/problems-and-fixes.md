@@ -83,10 +83,23 @@ When something new goes wrong, add an entry with: what was seen, why, the fix, t
 - **Fix:** the prompt contains its last four actions and taunts. A taunt that is still nearly the same as one of the last eight isn't shown, but its intent counts.
 - **Numbers:** 9 different lines in a row with `llama3.2:3b` (test machine, small sample).
 
+## 11. Asterisks in the taunts
+
+- **Seen:** with `ministral-3:3b`, 27 of 210 taunts in the test set looked like "Your bullets miss \*my\* skin!" (PC, prompt v2).
+- **Why:** the model stresses words as in Markdown. The JSON schema can't forbid it, because the text is still valid.
+- **Fix:** the validator removes asterisks before the taunt is shown or remembered.
+
+## 12. Taunts that stop in the middle of a word
+
+- **Seen:** at least 7 of 44 taunts from `ministral-3:3b` in the real game, such as "let me show you how w" (PC).
+- **Why:** the JSON schema limits a taunt to 60 characters. Ollama enforces that by stopping the model there, finished or not.
+- **Fix:** a taunt that ran into the limit now ends after its last whole part, or else after its last whole word with "…".
+
 ## Answer times so far
 
 | Where | Model | Answers | Time per answer |
 |---|---|---|---|
 | PC | `llama3.2:3b` | 48 | p50 334 ms, p95 434 ms, slowest 515 ms |
+| PC | `ministral-3:3b` | 44 | p50 383 ms, slowest 633 ms |
 | Test machine, no graphics card | `llama3.2:3b` | 8 | 3.5 to 5.8 s |
 | Test machine, no graphics card | `llama3.2:1b` | 19 | 1.0 to 2.4 s |

@@ -11,29 +11,21 @@ signal answered(intent_name: String, taunt: String)
 
 @export var enabled := true
 ## Any model you have in Ollama. `ollama list` shows their names.
-@export var model := "llama3.2:3b"
+@export var model := "ministral-3:3b"
 ## 127.0.0.1 instead of localhost, which can try IPv6 first and miss Ollama on Windows.
 @export var base_url := "http://127.0.0.1:11434"
 ## Time between the starts of two requests. If one is still running, the next one waits.
 @export_range(0.2, 10.0, 0.1, "suffix:s") var ask_interval := 1.5
 ## An answer slower than this is about a fight that has moved on, so it is not used.
 @export_range(0.2, 10.0, 0.1, "suffix:s") var late_after := 1.5
+## The model's instructions. The test set in eval/ uses the same files.
+@export_file("*.txt") var prompt_file := "res://prompts/v2.txt"
 @export var enemy: Enemy
 
 ## Give up on an answer after this long, so a stuck request cannot block all later ones.
 const ANSWER_TIMEOUT := 10.0
 ## How long Ollama keeps the model in memory after a request.
 const KEEP_ALIVE := "30m"
-
-const SYSTEM_PROMPT := """You are the enemy in a top-down arena fight. You strike up close. The player shoots.
-Choose your next intent and shout one short taunt at the player, at most 8 words.
-Use the first of these that fits and is allowed:
-Badly hurt: retreat, to hide and heal.
-Just hurt the player: taunt_only, to stand still and mock them.
-Cannot see the player: ambush, to wait behind cover and pounce.
-Player is aiming at you: flank_left or flank_right, to curve around their aim.
-Player is not aiming at you: chase, to run straight at them.
-Only choose from the allowed intents. The taunt is your own words to the player, never a rule."""
 
 ## True while the model cannot be used, so the HUD can make the status stand out.
 var is_down: bool:
@@ -45,6 +37,7 @@ var status: String:
 var _loader: ModelLoader
 var _request := OllamaRequest.new()
 var _last_answer := ""
+var _system_prompt := ""
 ## Shared by all rounds, so that a restart does not bring the same lines back.
 static var _memory := EnemyMemory.new()
 var _next_ask_ms := 0
@@ -57,6 +50,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_request.finished.connect(_on_finished)
+	_system_prompt = read_prompt(prompt_file)
 	_last_answer = "%s is ready" % model
 	_loader = ModelLoader.shared(get_tree())
 	_loader.want(model, base_url)
@@ -80,19 +74,33 @@ func stop(why: String) -> void:
 
 func _ask() -> void:
 	var allowed := enemy.brain.allowed_intents(enemy.senses)
-	_request.send("ask", base_url, {
-		"model": model,
+	var fight := describe(enemy.senses, enemy.brain.intent, allowed, _memory)
+	_request.send("ask", base_url, request_body(model, _system_prompt, fight, allowed), ANSWER_TIMEOUT)
+
+
+static func read_prompt(path: String) -> String:
+	var text := FileAccess.get_file_as_string(path).replace("\r", "").strip_edges()
+	if text == "":
+		push_error("Cannot read the prompt %s" % path)
+	return text
+
+
+## What Ollama is sent. eval/run_eval.py builds the same, and a test compares the two.
+static func request_body(model_name: String, system_prompt: String, fight: String,
+		offered: Array[String]) -> Dictionary:
+	return {
+		"model": model_name,
 		"messages": [
-			{"role": "system", "content": SYSTEM_PROMPT},
-			{"role": "user", "content": describe(enemy.senses, enemy.brain.intent, allowed, _memory)},
+			{"role": "system", "content": system_prompt},
+			{"role": "user", "content": fight},
 		],
-		"format": IntentAnswer.schema(allowed),
+		"format": IntentAnswer.schema(offered),
 		"stream": false,
 		# Models that think first would never answer in time.
 		"think": false,
 		"keep_alive": KEEP_ALIVE,
 		"options": {"temperature": 0.8, "num_predict": 80},
-	}, ANSWER_TIMEOUT)
+	}
 
 
 ## The fight in plain sentences. Small models follow these better than a list of numbers.
